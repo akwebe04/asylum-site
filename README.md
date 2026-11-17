@@ -100,7 +100,7 @@ Built in automatically by `build.py`:
    - *Apprentice page:* merged into Alisha's page (Lyla isn't taking bookings); placeholder
      phone "123-456-7890" and Wix template text removed.
    - *Studio page:* "Stop by our studio" → "Visits are by appointment only" (no walk-ins).
-   - *Home hero:* new headline "A room of your own, and a tattoo to show for it." (from the brief).
+   - *Home hero:* headline is now "Ready for some ink therapy?" (her signature phrase). The homepage closing band reads "You've been thinking about this for years. Let's start."
    - *Group page:* added "Perfect for" tags and a 3-step "how group sessions work".
    - Two dead blog links (`/about`, `/post/10-best-minnesota-tattoos-for-women`) now point to live pages.
 4. **Content gaps the brief flags:** more studio photos, more of Alisha, and ~200 reviews

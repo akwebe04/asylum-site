@@ -264,7 +264,7 @@ h1 em, h2 em, h3 em { color: var(--pink-ink); }
   line-height: 1.4; color: var(--pink-ink); margin: 0 0 14px;
 }
 .hero .hero-title { font-family: var(--font-display); font-weight: 600; text-wrap: balance; font-size: clamp(2.9rem, 1.6rem + 5vw, 6rem); line-height: 0.98; letter-spacing: -0.02em; margin: 0 0 0.4em; }
-.hero .hero-title em { color: var(--pink-ink); }
+.hero .hero-title em { color: var(--pink-ink); white-space: nowrap; }
 
 /* quick-answer facts (AEO) */
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: clamp(16px, 2vw, 24px); margin: 0; }
