@@ -85,6 +85,7 @@ h1, h2, h3, h4, .hero .hero-title, .pull, .marquee__group span, .accordion summa
   font-variation-settings: "opsz" 28;
 }
 .accordion summary, .facts dt, .mobile-menu li a { font-weight: 500; }
+
 h1 { font-size: var(--fs-h1); }
 h2 { font-size: var(--fs-h2); }
 h3 { font-size: var(--fs-h3); line-height: 1.12; }
@@ -761,4 +762,17 @@ a.card:hover .card__meta .i { transform: translateX(4px); }
 
 @media print {
   .site-header, .site-footer, .sticky-cta, .cta-band, .marquee { display: none; }
+}
+
+/* Phones and tablets: headlines render smaller, so use a heavier weight and
+   Bodoni's small-text cut (opsz 14) so the thin strokes stay visible. */
+@media (max-width: 860px) {
+  h1, h2, h3, h4, .hero .hero-title, .rating-card__score {
+    font-weight: 700;
+    font-variation-settings: "opsz" 14;
+  }
+  .pull, .marquee__group span, .accordion summary, .facts dt, .mobile-menu li a {
+    font-weight: 600;
+    font-variation-settings: "opsz" 14;
+  }
 }
