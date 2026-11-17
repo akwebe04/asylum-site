@@ -1,0 +1,529 @@
+"""
+The Asylum — static site builder.
+
+    python build.py            -> writes the site to ./dist
+
+Each page body lives in src/pages/<slug>.html with a small header block:
+
+    <!--
+    title: Page title | The Asylum
+    description: Meta description
+    nav: services            (which top-level nav item to highlight)
+    -->
+
+Inside a page, {{ ... }} runs one of the helpers below (img, gallery, cta, icon …).
+Everything else is plain HTML. Shared header/footer/lightbox are added here.
+"""
+import os, re, shutil, html, json, datetime
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(ROOT, "src")
+DIST = os.path.join(ROOT, "dist")
+SITE_URL = "https://www.theasylumink.com"
+
+INQUIRY = "https://form.jotform.com/260115672320143"
+EMAIL = "asylum@theasylumink.com"
+EMAIL_ALISHA = "alisha@theasylumink.com"
+MAPS = "https://maps.app.goo.gl/6CHLncUdtVCETg2j7"
+INSTAGRAM = "https://www.instagram.com/the.asylum.ink/"
+TIKTOK = "https://www.tiktok.com/@theasylumink"
+FACEBOOK = "https://www.facebook.com/theasyluminkmn"
+# Gift cards were sold through a Wix widget. Point this at the new checkout
+# (Square gift cards, etc.) before launch.
+GIFT_CARD_URL = "mailto:" + EMAIL + "?subject=Gift%20card"
+
+# ---------------------------------------------------------------- images
+DIMS = {}
+for line in open(os.path.join(SRC, "assets/img/dims.txt"), encoding="utf-8"):
+    parts = line.split()
+    if len(parts) == 3:
+        name = parts[0][:-5]
+        w, h = map(int, parts[1].split("x"))
+        sw, sh = map(int, parts[2].split("x"))
+        DIMS[name] = (w, h, sw, sh)
+
+# id -> (alt text, tags).  tags: work | matching | studio
+CATALOG = {
+    "0174d0-01452c3772": ("Alisha Perkins tattooing a client in pink gloves", "studio"),
+    "0174d0-02473462f3": ("Two women showing matching fine line shoulder tattoos", "matching"),
+    "0174d0-02cacb073f": ("Matching small fine line tattoos on two forearms", "matching"),
+    "0174d0-0a43aad8d2": ("Fine line willow branch tattoo across the shoulder", "work"),
+    "0174d0-0db3a56fd3": ("Delicate script tattoo running down the spine", "work"),
+    "0174d0-13c0b79434": ("Tiny matching fine line tattoos on two forearms", "matching"),
+    "0174d0-18e5294bea": ("Matching handwritten script tattoos on two forearms", "matching"),
+    "0174d0-1cc6f3ab51": ("Fine line florals and butterfly on the forearm", "work"),
+    "0174d0-1df56a4d0d": ("Two friends in the studio after matching tattoos", "matching"),
+    "0174d0-220f154cdb": ("Fine line floral tattoo on the upper arm", "work"),
+    "0174d0-22cda00094": ("Single-stem fine line flower on the forearm", "work"),
+    "0174d0-24e53f7d9a": ("Fine line illustrated bottle tattoo on the forearm", "work"),
+    "0174d0-26ae577f12": ("Fine line mountain range tattoo on the wrist", "work"),
+    "0174d0-29be7ead4f": ("Lightbulb filled with flowers, with script, on the forearm", "work"),
+    "0174d0-2cb340a77e": ("Mother and daughter showing matching tattoos", "matching"),
+    "0174d0-2dda52ba50": ("Three women showing matching wrist tattoos in the studio", "matching"),
+    "0174d0-2e6453c314": ("Two friends showing matching forearm tattoos", "matching"),
+    "0174d0-31226696e9": ("Fine line bottle of flowers with a small sun", "work"),
+    "0174d0-35ea7baaa2": ("Sticker sleeve of small fine line tattoos down the arm", "work"),
+    "0174d0-37bc05fb3b": ("Two forearms with tiny matching heart tattoos", "matching"),
+    "0174d0-395e5182a9": ("Single flower stem fine line tattoo on the forearm", "work"),
+    "0174d0-3df1421de1": ("Fine line panda and paw print tattoos on the forearm", "work"),
+    "0174d0-45e5ee5ae3": ("Two friends showing matching inner-wrist tattoos", "matching"),
+    "0174d0-46d0b0c3bc": ("Matching birth-month flower bouquets on two forearms", "matching"),
+    "0174d0-4d52644eed": ("Birdcage and flying-birds script tattoos on two forearms", "work"),
+    "0174d0-4e916babab": ("Matching circular forest tattoos on three forearms", "matching"),
+    "0174d0-504d38d995": ("Apprentice Lyla Perkins in a sunlit field", ""),
+    "0174d0-529b96329d": ("Fine line wildflower piece on the upper arm", "work"),
+    "0174d0-57e7967aec": ("A group of ten women celebrating group tattoos at The Asylum", "matching"),
+    "0174d0-5bfe45ba51": ("Four women on the studio sofa showing matching tattoos", "matching"),
+    "0174d0-62a5196bcf": ("Wildflower bouquet tied with a bow on the forearm", "work"),
+    "0174d0-6e9c0bcf12": ("Fine line florals on the back of the upper arm", "work"),
+    "0174d0-740d628d05": ("The Asylum logo", ""),
+    "0174d0-7fad389bbf": ("Fine line bee tattoo on the upper arm", "work"),
+    "0174d0-7fc469613c": ("Fine line floral stem tattoo on the thigh", "work"),
+    "0174d0-84c6cdf64a": ("Three women showing matching forearm tattoos", "matching"),
+    "0174d0-85a80f4ad8": ("Two friends smiling in the studio after their tattoos", "matching"),
+    "0174d0-85e8cfe96f": ("Two friends laughing back to back with matching tattoos", "matching"),
+    "0174d0-88382c689d": ("Three women holding out matching forearm tattoos", "matching"),
+    "0174d0-8cb8dd18ce": ("The Asylum logo", ""),
+    "0174d0-903991abd3": ("Matching fine line rose tattoos on two inner forearms", "matching"),
+    "0174d0-952a50d0db": ("Fine line floral half-sleeve on the forearm", "work"),
+    "0174d0-97f12513db": ("Fine line illustration on the upper arm", "work"),
+    "0174d0-a31313ff96": ("Alisha Perkins at work in the studio", "studio"),
+    "0174d0-a378fcc8d0": ("Fine line poppies and wildflowers on the forearm", "work"),
+    "0174d0-a5748df640": ("Fine line luna moth on the forearm", "work"),
+    "0174d0-affb153d9a": ("Alisha tattooing a reclining client in the studio, gallery wall behind", "studio"),
+    "0174d0-b47676dede": ("Two women showing matching shoulder tattoos", "matching"),
+    "0174d0-b6993b4195": ("Fine line moth tattoo on the forearm", "work"),
+    "0174d0-ba54ab1429": ("Lightbulb of wildflowers, fine line, on the forearm", "work"),
+    "0174d0-bb873705fb": ("A group of eight women in the studio after group tattoos", "matching"),
+    "0174d0-bfb65b09c1": ("Fine line floral sleeve along the forearm", "work"),
+    "0174d0-c77b0fef0b": ("Cassette tape and flowers fine line tattoo", "work"),
+    "0174d0-cdd5cadc6d": ("Fine line dragonfly on the forearm", "work"),
+    "0174d0-ce7eb52230": ("Matching molecule tattoos on two forearms", "matching"),
+    "0174d0-d915027f61": ("Lightbulb with wildflowers, fine line, on the forearm", "work"),
+    "0174d0-dd3769a9b8": ("Tiny paper crane tattoo on the shoulder blade", "work"),
+    "0174d0-dde57a121b": ("Small sticker-style fine line tattoos on the forearm", "work"),
+    "0174d0-df787628bf": ("Circular floral fine line tattoo on the upper arm", "work"),
+    "0174d0-e02d48fada": ("Black and white portrait of a woman with a small arm tattoo", ""),
+    "0174d0-e1c9363f58": ("Small fine line sun on the wrist", "work"),
+    "0174d0-e99fc8e409": ("Matching molecule tattoos, another angle", "matching"),
+    "0174d0-eb1b94eff0": ("Fine line sleeping cat on the upper arm", "work"),
+    "0174d0-f15b6409fa": ("Small fine line tattoo on the back of the ankle", "work"),
+    "0174d0-f3113b6465": ("Fine line lily across the shoulder blade", "work"),
+    "0174d0-f32bc5a3b3": ("Two women with matching dragonfly tattoos", "matching"),
+    "0174d0-f7d232e89c": ("Fine line floral bouquet on the forearm", "work"),
+    "0174d0-feb4026202": ("Birth-month flower bouquet inside a circle", "work"),
+    "a67e75-04222c11e6": ("Fine line illustration on the forearm", "work"),
+    "a67e75-0e1fed86c9": ("Clean, ready tattoo supplies on a gold tray", "studio"),
+    "a67e75-125a69a0c6": ("Matching name tattoos in black and white", "matching"),
+    "a67e75-1ab05cf7e8": ("Studio shelf with candles, books and flowers", "studio"),
+    "a67e75-20ad70f28e": ("Single continuous fine line running the length of the arm", "work"),
+    "a67e75-2df18b8481": ("Matching fine line mountain tattoos above floral skulls", "matching"),
+    "a67e75-3323d56d88": ("A child's name tattooed in the child's own handwriting", "work"),
+    "a67e75-38760e2905": ("Matching tiny bow tattoos on two arms", "matching"),
+    "a67e75-3bb7ffd66e": ("A smiling client getting an ankle tattoo", "studio"),
+    "a67e75-43b94d50e7": ("Matching molecule tattoos in black and white", "matching"),
+    "a67e75-4560d18f72": ("Pink vase, gold accents and pampas grass in the studio", "studio"),
+    "a67e75-5e136f8e2f": ("Sticker sleeve of small fine line pieces on the arm", "work"),
+    "a67e75-76f3144f2a": ("The tattoo chair in front of the studio gallery wall", "studio"),
+    "a67e75-7a09168865": ("Fine line peony and floral forearm piece", "work"),
+    "a67e75-7dc77bc1f5": ("Script tattoo reading 'let them' on the forearm", "work"),
+    "a67e75-8065a54690": ("Sticker sleeve with a spade, a door and florals", "work"),
+    "a67e75-831b2f451a": ("The tattoo chair in front of the studio gallery wall", "studio"),
+    "a67e75-92c9c74f2e": ("Fine line dagger wrapped in flowers on the upper arm", "work"),
+    "a67e75-98662d75b9": ("Fine line poppy bouquet on the shoulder", "work"),
+    "a67e75-a3d1b9de86": ("Children's names in script on the forearm", "work"),
+    "a67e75-aa694ae0b1": ("Tattooing a fine line piece on a client's hand", "studio"),
+    "a67e75-b1bd41db4e": ("Styled shelves in the studio lounge", "studio"),
+    "a67e75-b347c9e17a": ("Two friends holding hands, showing matching tattoos", "matching"),
+    "a67e75-d2bdb3664b": ("Studio window: Fine line tattoos for women only, by appointment", "studio"),
+    "a67e75-d2c2a95806": ("Three women in their sixties and seventies showing new tattoos", "matching"),
+    "a67e75-db57c60cdd": ("Cozy lounge chair in the studio's waiting area", "studio"),
+    "a67e75-f25752f4cb": ("Matching name tattoos on mother and daughter", "matching"),
+    "a67e75-fa3ed75168": ("Mirrored fine line olive branches across the collarbones", "work"),
+}
+
+# Portfolio order (curated: strongest first, groups and studio mixed in)
+PORTFOLIO = [
+    "0174d0-a378fcc8d0", "0174d0-62a5196bcf", "a67e75-fa3ed75168", "0174d0-57e7967aec", "0174d0-0a43aad8d2",
+    "0174d0-c77b0fef0b", "0174d0-46d0b0c3bc", "0174d0-a5748df640", "a67e75-d2bdb3664b", "0174d0-952a50d0db",
+    "0174d0-f3113b6465", "a67e75-d2c2a95806", "0174d0-ba54ab1429", "0174d0-0db3a56fd3", "a67e75-92c9c74f2e",
+    "0174d0-4e916babab", "0174d0-cdd5cadc6d", "0174d0-bfb65b09c1", "0174d0-affb153d9a", "0174d0-24e53f7d9a",
+    "0174d0-f32bc5a3b3", "a67e75-98662d75b9", "0174d0-7fad389bbf", "0174d0-df787628bf", "a67e75-8065a54690",
+    "0174d0-bb873705fb", "0174d0-f7d232e89c", "0174d0-31226696e9", "0174d0-903991abd3", "0174d0-b6993b4195",
+    "a67e75-7a09168865", "0174d0-529b96329d", "a67e75-831b2f451a", "0174d0-ce7eb52230", "0174d0-1cc6f3ab51",
+    "0174d0-29be7ead4f", "0174d0-d915027f61", "0174d0-2dda52ba50", "a67e75-20ad70f28e", "0174d0-eb1b94eff0",
+    "0174d0-220f154cdb", "a67e75-2df18b8481", "0174d0-dd3769a9b8", "0174d0-feb4026202", "0174d0-7fc469613c",
+    "a67e75-db57c60cdd", "0174d0-5bfe45ba51", "0174d0-4d52644eed", "0174d0-22cda00094", "0174d0-395e5182a9",
+    "a67e75-7dc77bc1f5", "0174d0-02473462f3", "0174d0-6e9c0bcf12", "0174d0-97f12513db", "a67e75-04222c11e6",
+    "0174d0-3df1421de1", "0174d0-84c6cdf64a", "0174d0-26ae577f12", "0174d0-e1c9363f58", "a67e75-5e136f8e2f",
+    "0174d0-dde57a121b", "0174d0-35ea7baaa2", "a67e75-4560d18f72", "0174d0-2cb340a77e", "0174d0-18e5294bea",
+    "0174d0-13c0b79434", "0174d0-02cacb073f", "a67e75-38760e2905", "0174d0-f15b6409fa", "a67e75-b347c9e17a",
+    "0174d0-2e6453c314", "0174d0-45e5ee5ae3", "0174d0-1df56a4d0d", "0174d0-85e8cfe96f", "0174d0-85a80f4ad8",
+    "0174d0-88382c689d", "0174d0-b47676dede", "a67e75-3323d56d88", "a67e75-a3d1b9de86", "a67e75-125a69a0c6",
+    "a67e75-43b94d50e7", "a67e75-aa694ae0b1", "0174d0-a31313ff96", "a67e75-b1bd41db4e", "a67e75-1ab05cf7e8",
+    "a67e75-0e1fed86c9", "a67e75-3bb7ffd66e",
+]
+
+STUDIO = ["0174d0-affb153d9a", "a67e75-d2bdb3664b", "a67e75-db57c60cdd", "a67e75-831b2f451a",
+          "a67e75-4560d18f72", "a67e75-b1bd41db4e", "a67e75-1ab05cf7e8", "a67e75-0e1fed86c9"]
+
+
+def esc(s):
+    return html.escape(s, quote=True)
+
+
+def img(id, alt=None, size="sm", cls="", eager=False, sizes=None, attrs=""):
+    """Responsive <img>: 720px + 1600px WebP with intrinsic size to prevent layout shift."""
+    w, h, sw, sh = DIMS[id]
+    if alt is None:
+        alt = CATALOG.get(id, ("", ""))[0]
+    if sizes is None:
+        sizes = "(max-width: 860px) 100vw, 50vw" if size == "lg" else "(max-width: 600px) 50vw, 360px"
+    src = f"/assets/img/{id}.webp" if size == "lg" else f"/assets/img/sm/{id}.webp"
+    ww, hh = (w, h) if size == "lg" else (sw, sh)
+    load = 'loading="eager" fetchpriority="high"' if eager else ('loading="eager"' if os.environ.get("EAGER") else 'loading="lazy"')
+    c = f' class="{cls}"' if cls else ""
+    return (f'<img src="{src}" srcset="/assets/img/sm/{id}.webp {sw}w, /assets/img/{id}.webp {w}w" '
+            f'sizes="{sizes}" width="{ww}" height="{hh}" alt="{esc(alt)}" {load} decoding="async"{c} {attrs}>')
+
+
+def g_item(id, tags=False, sizes=None):
+    t = f' data-tags="{CATALOG[id][1]}"' if tags else ""
+    return (f'<a class="g-item" href="/assets/img/{id}.webp" data-lightbox{t}>'
+            f'{img(id, sizes=sizes or "(max-width: 600px) 50vw, (max-width: 1100px) 33vw, 300px")}</a>')
+
+
+def gallery(ids, cls="gallery", tags=False):
+    items = "".join(g_item(i, tags) for i in ids)
+    return f'<div class="{cls}" data-gallery>{items}</div>'
+
+
+def strip(ids):
+    return gallery(ids, "gallery-strip reveal-stagger")
+
+
+def mosaic(ids=None):
+    ids = ids or STUDIO[:7]
+    items = "".join(g_item(i, sizes="(max-width: 760px) 50vw, 600px") for i in ids)
+    return f'<div class="mosaic reveal-stagger" data-gallery>{items}</div>'
+
+
+def portfolio():
+    counts = {k: sum(1 for i in PORTFOLIO if CATALOG[i][1] == k) for k in ("work", "matching", "studio")}
+    chips = [("all", "All", len(PORTFOLIO)), ("work", "Fine line", counts["work"]),
+             ("matching", "Matching &amp; groups", counts["matching"]), ("studio", "The studio", counts["studio"])]
+    ch = "".join(f'<button type="button" class="chip" data-filter="{k}" aria-pressed="{str(k == "all").lower()}">{l}'
+                 f'<span class="count">{n}</span></button>' for k, l, n in chips)
+    return (f'<div class="filters" data-filters role="group" aria-label="Filter the portfolio">{ch}</div>'
+            + gallery(PORTFOLIO, "gallery", tags=True))
+
+
+def icon(name, cls=""):
+    stroke = name in STROKE_ICONS
+    c = "i" + (" i--stroke" if stroke else "") + (" " + cls if cls else "")
+    return f'<svg class="{c}" aria-hidden="true" focusable="false"><use href="#i-{name}"/></svg>'
+
+
+def stars():
+    return '<div class="stars" aria-label="5 out of 5 stars">' + icon("star") * 5 + "</div>"
+
+
+def cta(title="Ready for some <em>ink therapy?</em>", text="Fill out an inquiry form to get started.",
+        label="Start your inquiry", href=None, eyebrow="By appointment only"):
+    href = href or INQUIRY
+    return f'''<section class="cta-band on-pink" aria-labelledby="cta-title">
+  <svg class="spade-bg" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spade"/></svg>
+  <svg class="spade-bg left" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spade"/></svg>
+  <div class="wrap reveal">
+    <p class="eyebrow">{icon("spade")} {eyebrow}</p>
+    <h2 id="cta-title">{title}</h2>
+    <p class="lede">{text}</p>
+    <div class="btn-row"><a class="btn" href="{href}" target="_blank" rel="noopener">{label} {icon("arrow", "i--arrow")}</a></div>
+  </div>
+</section>'''
+
+
+def offer():
+    """The 'We Offer' block shared by the service pages."""
+    items = [
+        ("Tailored for Women", "We specialize in designs that resonate with femininity and personal expression. From elegant florals to minimalist symbols, our tattoos are crafted to celebrate your unique story and beauty."),
+        ("Personalized Experience", "We believe that getting a tattoo is a deeply personal journey. Our team takes the time to understand your vision and preferences, ensuring the final design perfectly aligns with your desires."),
+        ("Exceptional Safety Standards", "Your health and safety are paramount. We adhere to strict hygiene protocols and use top-quality, sterile equipment for each session, providing a safe and reassuring environment."),
+        ("Supportive Environment", "Our studio is designed to make you feel at home. We offer a welcoming, comfortable space where you can relax and enjoy the transformational experience of getting your tattoo."),
+    ]
+    f = "".join(f'<div class="feature"><span class="num">0{n}</span><h3>{t}</h3><p>{d}</p></div>'
+                for n, (t, d) in enumerate(items, 1))
+    return f'''<section class="section on-ink" aria-labelledby="offer-title">
+  <div class="wrap">
+    <div class="section-head reveal"><div><p class="eyebrow">{icon("spade")} Why The Asylum</p><h2 id="offer-title">We <em>offer</em></h2></div>
+    <p class="lede">One artist, one client, no walk-ins. A calm, private room built for women — and for the people they bring along.</p></div>
+    <div class="features reveal-stagger">{f}</div>
+  </div>
+</section>'''
+
+
+def quotes():
+    q = [
+        ("Abby Mandell", "https://www.google.com/maps/contrib/102809397781465365249",
+         "Alisha made my tattoo experience exactly what I wanted - safe, calm, welcoming, and fun! Her space is beautifully curated, she made me feel super comfortable, and I am exceptionally happy with the results."),
+        ("Madeline Bowie", "https://www.google.com/maps/contrib/114042013119883530794",
+         "Great experience getting my tattoo at The Asylum! Alisha spent a lot of time adjusting the design and placement of my tattoo so I could get exactly what I wanted. The atmosphere of the space was very relaxing and comfortable. I will be back again!"),
+        ("Dawn Burge", "https://www.google.com/maps/contrib/106251713249954024641",
+         "My daughter and I had matching birth month flowers tattooed by Alisha. The fine line was amazing and the tattoos turned out beautifully. So many compliments about the detail!"),
+    ]
+    cards = "".join(f'''<figure class="quote">{stars()}<blockquote><p>&ldquo;{t}&rdquo;</p></blockquote>
+      <figcaption><a href="{u}" target="_blank" rel="noopener">{n}</a><span>Google review</span></figcaption></figure>''' for n, u, t in q)
+    return f'<div class="quotes reveal-stagger">{cards}</div>'
+
+
+def link(slug):
+    return "/" if slug in ("", "home") else "/" + slug
+
+
+HELPERS = dict(img=img, gallery=gallery, strip=strip, mosaic=mosaic, portfolio=portfolio, icon=icon,
+               cta=cta, offer=offer, quotes=quotes, stars=stars, link=link, INQUIRY=INQUIRY, EMAIL=EMAIL,
+               EMAIL_ALISHA=EMAIL_ALISHA, MAPS=MAPS, GIFT_CARD_URL=GIFT_CARD_URL, STUDIO=STUDIO,
+               INSTAGRAM=INSTAGRAM, TIKTOK=TIKTOK, FACEBOOK=FACEBOOK)
+
+# ---------------------------------------------------------------- icons
+STROKE_ICONS = {"arrow", "check", "x", "plus", "chev-down", "chev-left", "chev-right", "mail", "pin",
+                "info", "calendar", "clock", "gift", "users", "alert", "instagram", "close", "heart", "sparkle"}
+SPRITE = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-spade" viewBox="0 0 24 24"><path d="M12 2C9 6 3 9.5 3 14a4.5 4.5 0 0 0 7.6 3.3c-.3 1.9-1.1 3.4-2.6 4.7h8c-1.5-1.3-2.3-2.8-2.6-4.7A4.5 4.5 0 0 0 21 14c0-4.5-6-8-9-12z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-chev-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-chev-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-chev-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13M12 8C10 4 6 4 6 6.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.8 0 4.8 1.6 5.5 4.5"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4M12 17v.5"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9.2-9.3C1.6 7.4 3.8 4.5 7 4.5c2 0 3.7 1.1 5 3 1.3-1.9 3-3 5-3 3.2 0 5.4 2.9 4.2 6.2C19.5 15.4 12 20 12 20z"/></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></symbol>
+<symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/></symbol>
+<symbol id="i-facebook" viewBox="0 0 24 24"><path d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H7v4h2v7h4v-7h3l1-4h-4V9c0-.6.4-1 1-1z"/></symbol>
+<symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M16.5 3c.4 2.3 1.8 3.8 4 4v3.2c-1.5 0-2.9-.4-4-1.1v6.4A5.5 5.5 0 1 1 11 10v3.3a2.3 2.3 0 1 0 2.3 2.2V3h3.2z"/></symbol>
+</svg>'''
+
+# ---------------------------------------------------------------- navigation
+NAV = [
+    ("services", "Services", [
+        ("fine-line-tattoos-mn", "Fine Line Tattoos"),
+        ("group-tattoos-mn", "Group Tattoos"),
+        ("sticker-sleeve-tattoos-mn", "Sticker Sleeve Tattoos"),
+        ("servicesandpricing", "Services &amp; Pricing"),
+    ]),
+    ("about", "About", [
+        ("artist-alisha-perkins", "Artist Alisha Perkins"),
+        ("the-asylum-tattoo-studio-lakeville-mn", "The Studio"),
+        ("about-5", "Apprentice Lyla Perkins"),
+    ]),
+    ("portfolio", "Portfolio", "portfolio"),
+    ("before", "Before You Book", [
+        ("faqs", "FAQs"),
+        ("pre-post-care", "Pre &amp; Post Care"),
+        ("tattoo-cancellation-deposit-policy", "Cancellation &amp; Deposit"),
+        ("booking-contact", "Booking &amp; Contact"),
+    ]),
+    ("blog", "Blog", "blog"),
+    ("gift-cards", "Gift Cards", "gift-cards"),
+]
+
+
+def nav_html(active, slug):
+    out = []
+    for key, label, target in NAV:
+        cur = ' aria-current="page"' if key == active else ""
+        if isinstance(target, str):
+            out.append(f'<li><a href="{link(target)}"{cur}>{label}</a></li>')
+        else:
+            subs = "".join(f'<li><a href="{link(s)}"{" aria-current=\"page\"" if s == slug else ""}>{l}</a></li>' for s, l in target)
+            out.append(f'''<li class="has-sub"><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="sub-{key}"{' aria-current="page"' if key == active else ''}>{label} {icon("chev-down", "chev")}</button>
+<ul class="sub" id="sub-{key}">{subs}</ul></li>''')
+    return "".join(out)
+
+
+def mobile_nav_html(slug):
+    groups = [("Explore", [("", "Home"), ("portfolio", "Portfolio"), ("blog", "Blog"), ("gift-cards", "Gift Cards")])]
+    groups += [(label, target) for key, label, target in NAV if not isinstance(target, str)]
+    out = []
+    for title, links in groups:
+        lis = "".join(f'<li><a href="{link(s)}"{" aria-current=\"page\"" if s == slug else ""}>{l}</a></li>' for s, l in links)
+        out.append(f"<h2>{title}</h2><ul>{lis}</ul>")
+    return "".join(out)
+
+
+def layout(page, body):
+    slug, title, desc, active = page["slug"], page["title"], page["description"], page.get("nav", "")
+    canonical = SITE_URL + ("" if slug == "" else "/" + slug)
+    og_img = SITE_URL + "/assets/img/" + page.get("image", "0174d0-affb153d9a") + ".webp"
+    ld = ""
+    if slug == "":
+        ld = '<script type="application/ld+json">' + json.dumps({
+            "@context": "https://schema.org", "@type": "TattooParlor", "name": "The Asylum",
+            "description": "Fine line tattoo studio for women in Lakeville, MN. By appointment only.",
+            "url": SITE_URL, "email": EMAIL, "image": og_img, "priceRange": "$250–$1,250",
+            "address": {"@type": "PostalAddress", "streetAddress": "20779 Holyoke Ave, Suite 100",
+                        "addressLocality": "Lakeville", "addressRegion": "MN", "postalCode": "55044", "addressCountry": "US"},
+            "geo": {"@type": "GeoCoordinates", "latitude": 44.648612, "longitude": -93.2431505},
+            "sameAs": [INSTAGRAM, TIKTOK, FACEBOOK]}) + "</script>"
+    year = datetime.date.today().year
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{canonical}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Asylum">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:image" content="{og_img}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#faf7f4">
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Nunito+Sans:ital,opsz,wght@0,6..12,400..800;1,6..12,400&display=swap">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>document.documentElement.classList.add("js")</script>
+{ld}
+</head>
+<body>
+{SPRITE}
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="The Asylum — home"><img src="/assets/logo-black.png" alt="The Asylum" width="800" height="663"></a>
+    <nav class="nav" aria-label="Main"><ul>{nav_html(active, slug)}</ul></nav>
+    <div class="header-cta"><a class="btn btn--pink" href="{INQUIRY}" target="_blank" rel="noopener">Inquire {icon("arrow", "i--arrow")}</a></div>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu"><span class="label">Menu</span><span class="bars" aria-hidden="true"></span></button>
+  </div>
+</header>
+<nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
+  {mobile_nav_html(slug)}
+  <a class="btn btn--pink" href="{INQUIRY}" target="_blank" rel="noopener">Start your inquiry {icon("arrow", "i--arrow")}</a>
+</nav>
+<main id="main">
+{body}
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="/assets/logo-light.png" alt="The Asylum" width="800" height="663" loading="lazy">
+        <p>Fine line tattoos for women. A safe space and an elevated experience, by appointment only.</p>
+      </div>
+      <div>
+        <h2>Location</h2>
+        <address><a href="{MAPS}" target="_blank" rel="noopener">20779 Holyoke Ave, Suite 100<br>Lakeville, MN 55044</a><br><small>Back side of the building, off Howland Ave</small><br><br>
+        <a href="mailto:{EMAIL}">{EMAIL}</a></address>
+      </div>
+      <div>
+        <h2>Services</h2>
+        <ul>
+          <li><a href="/fine-line-tattoos-mn">Fine Line Tattoos</a></li>
+          <li><a href="/group-tattoos-mn">Group Tattoos</a></li>
+          <li><a href="/sticker-sleeve-tattoos-mn">Sticker Sleeve Tattoos</a></li>
+          <li><a href="/servicesandpricing">Services &amp; Pricing</a></li>
+          <li><a href="/portfolio">Portfolio</a></li>
+          <li><a href="/gift-cards">Gift Cards</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>The Asylum</h2>
+        <ul>
+          <li><a href="/artist-alisha-perkins">Artist Alisha Perkins</a></li>
+          <li><a href="/the-asylum-tattoo-studio-lakeville-mn">The Studio</a></li>
+          <li><a href="/about-5">Apprentice Lyla Perkins</a></li>
+          <li><a href="/faqs">FAQs</a></li>
+          <li><a href="/pre-post-care">Pre &amp; Post Care</a></li>
+          <li><a href="/tattoo-cancellation-deposit-policy">Cancellation &amp; Deposit</a></li>
+          <li><a href="/booking-contact">Booking &amp; Contact</a></li>
+          <li><a href="/blog">Blog</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; {year} The Asylum &middot; Lakeville, Minnesota</span>
+      <ul class="socials">
+        <li><a href="{INSTAGRAM}" target="_blank" rel="noopener" aria-label="Instagram">{icon("instagram")}</a></li>
+        <li><a href="{TIKTOK}" target="_blank" rel="noopener" aria-label="TikTok">{icon("tiktok")}</a></li>
+        <li><a href="{FACEBOOK}" target="_blank" rel="noopener" aria-label="Facebook">{icon("facebook")}</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<div class="sticky-cta"><a class="btn btn--pink" href="{INQUIRY}" target="_blank" rel="noopener">Start your inquiry {icon("arrow", "i--arrow")}</a></div>
+<dialog class="lightbox" id="lightbox" aria-label="Image viewer">
+  <span class="lb-count"></span>
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="lb-btn lb-close" type="button" aria-label="Close">{icon("close")}</button>
+  <button class="lb-btn lb-prev" type="button" aria-label="Previous image">{icon("chev-left")}</button>
+  <button class="lb-btn lb-next" type="button" aria-label="Next image">{icon("chev-right")}</button>
+</dialog>
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>
+'''
+
+
+# ---------------------------------------------------------------- build
+META_RE = re.compile(r"^\s*<!--(.*?)-->", re.S)
+EXPR_RE = re.compile(r"\{\{(.+?)\}\}", re.S)
+
+
+def render(text):
+    return EXPR_RE.sub(lambda m: str(eval(m.group(1).strip(), {"__builtins__": {}}, HELPERS)), text)
+
+
+def main():
+    if os.path.isdir(DIST):
+        shutil.rmtree(DIST)
+    shutil.copytree(os.path.join(SRC, "assets"), os.path.join(DIST, "assets"),
+                    ignore=shutil.ignore_patterns("dims.txt"))
+    pages_dir = os.path.join(SRC, "pages")
+    urls = []
+    for dirpath, _, files in os.walk(pages_dir):
+        for fn in sorted(files):
+            if not fn.endswith(".html"):
+                continue
+            path = os.path.join(dirpath, fn)
+            rel = os.path.relpath(path, pages_dir).replace("\\", "/")[:-5]
+            slug = "" if rel == "index" else rel
+            raw = open(path, encoding="utf-8").read()
+            meta = {}
+            m = META_RE.match(raw)
+            if m:
+                for line in m.group(1).strip().splitlines():
+                    k, _, v = line.partition(":")
+                    meta[k.strip()] = v.strip()
+                raw = raw[m.end():]
+            page = {"slug": slug, **meta}
+            out_html = layout(page, render(raw))
+            out_dir = os.path.join(DIST, slug) if slug else DIST
+            os.makedirs(out_dir, exist_ok=True)
+            open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(out_html)
+            urls.append(SITE_URL + ("/" + slug if slug else ""))
+    sm = "".join(f"<url><loc>{u}</loc></url>" for u in sorted(urls))
+    open(os.path.join(DIST, "sitemap.xml"), "w", encoding="utf-8").write(
+        f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
+    open(os.path.join(DIST, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
+    print(f"Built {len(urls)} pages -> {DIST}")
+
+
+if __name__ == "__main__":
+    main()

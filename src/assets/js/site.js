@@ -1,0 +1,147 @@
+/* The Asylum — site behaviour (no dependencies) */
+(function () {
+  "use strict";
+  var doc = document.documentElement;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* header shadow on scroll + mobile sticky CTA */
+  var header = document.querySelector(".site-header");
+  var sticky = document.querySelector(".sticky-cta");
+  function onScroll() {
+    var y = window.scrollY;
+    if (header) header.classList.toggle("is-scrolled", y > 8);
+    if (sticky) sticky.classList.toggle("is-visible", y > 640 && !doc.classList.contains("menu-open"));
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* desktop dropdowns: click/keyboard toggle (hover handled in CSS) */
+  document.querySelectorAll(".has-sub").forEach(function (li) {
+    var btn = li.querySelector(".nav-toggle");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var open = !li.classList.contains("is-open");
+      document.querySelectorAll(".has-sub.is-open").forEach(function (o) {
+        o.classList.remove("is-open");
+        o.querySelector(".nav-toggle").setAttribute("aria-expanded", "false");
+      });
+      li.classList.toggle("is-open", open);
+      btn.setAttribute("aria-expanded", String(open));
+    });
+    li.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { li.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); btn.focus(); }
+    });
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".has-sub")) {
+      document.querySelectorAll(".has-sub.is-open").forEach(function (o) {
+        o.classList.remove("is-open");
+        o.querySelector(".nav-toggle").setAttribute("aria-expanded", "false");
+      });
+    }
+  });
+
+  /* mobile menu */
+  var menuBtn = document.querySelector(".menu-btn");
+  var menu = document.getElementById("mobile-menu");
+  function setMenu(open) {
+    doc.classList.toggle("menu-open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.querySelector(".label").textContent = open ? "Close" : "Menu";
+    if (menu) menu.inert = !open;
+    onScroll();
+  }
+  if (menuBtn && menu) {
+    menu.inert = true;
+    menuBtn.addEventListener("click", function () { setMenu(!doc.classList.contains("menu-open")); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && doc.classList.contains("menu-open")) { setMenu(false); menuBtn.focus(); } });
+    window.matchMedia("(min-width: 1081px)").addEventListener("change", function (m) { if (m.matches) setMenu(false); });
+  }
+
+  /* reveal on scroll */
+  var revealEls = document.querySelectorAll(".reveal, .reveal-stagger");
+  if (!reduce && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    revealEls.forEach(function (el) { io.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add("is-in"); });
+  }
+
+  /* lightbox */
+  var lb = document.getElementById("lightbox");
+  if (lb && typeof lb.showModal === "function") {
+    var lbImg = lb.querySelector("img");
+    var lbCap = lb.querySelector("figcaption");
+    var lbCount = lb.querySelector(".lb-count");
+    var set = [], idx = 0, opener = null;
+    function show(i) {
+      idx = (i + set.length) % set.length;
+      var a = set[idx];
+      var img = a.querySelector("img");
+      lbImg.src = a.getAttribute("href");
+      lbImg.alt = img ? img.alt : "";
+      lbCap.textContent = img ? img.alt : "";
+      lbCount.textContent = (idx + 1) + " / " + set.length;
+    }
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest("[data-lightbox]");
+      if (!a) return;
+      e.preventDefault();
+      var group = a.closest("[data-gallery]") || document;
+      set = Array.prototype.filter.call(group.querySelectorAll("[data-lightbox]"), function (el) { return !el.hidden; });
+      opener = a;
+      show(set.indexOf(a));
+      lb.showModal();
+    });
+    lb.querySelector(".lb-close").addEventListener("click", function () { lb.close(); });
+    lb.querySelector(".lb-prev").addEventListener("click", function () { show(idx - 1); });
+    lb.querySelector(".lb-next").addEventListener("click", function () { show(idx + 1); });
+    lb.addEventListener("click", function (e) { if (e.target === lb) lb.close(); });
+    lb.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") show(idx - 1);
+      if (e.key === "ArrowRight") show(idx + 1);
+    });
+    var tx = null;
+    lb.addEventListener("touchstart", function (e) { tx = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener("touchend", function (e) {
+      if (tx === null) return;
+      var dx = e.changedTouches[0].clientX - tx;
+      if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1));
+      tx = null;
+    });
+    lb.addEventListener("close", function () { lbImg.removeAttribute("src"); if (opener) opener.focus(); });
+  }
+
+  /* portfolio filters */
+  var filters = document.querySelector("[data-filters]");
+  if (filters) {
+    var items = document.querySelectorAll("[data-gallery] [data-tags]");
+    filters.addEventListener("click", function (e) {
+      var chip = e.target.closest(".chip");
+      if (!chip) return;
+      filters.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", String(c === chip)); });
+      var f = chip.dataset.filter;
+      items.forEach(function (it) { it.hidden = f !== "all" && it.dataset.tags.split(" ").indexOf(f) === -1; });
+    });
+  }
+
+  /* contact form: opens the visitor's email app, pre-filled (no server needed) */
+  var form = document.querySelector("[data-mailto-form]");
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      var d = new FormData(form);
+      var name = (d.get("first") + " " + d.get("last")).trim();
+      var body = d.get("message") + "\n\n— " + name + "\n" + d.get("email");
+      var href = "mailto:" + form.dataset.to + "?subject=" + encodeURIComponent("Website question from " + name) + "&body=" + encodeURIComponent(body);
+      window.location.href = href;
+      var s = form.querySelector(".form-status");
+      if (s) s.textContent = "Opening your email app… if nothing happens, email " + form.dataset.to + " directly.";
+    });
+  }
+})();
