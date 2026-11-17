@@ -14,12 +14,21 @@ Each page body lives in src/pages/<slug>.html with a small header block:
 Inside a page, {{ ... }} runs one of the helpers below (img, gallery, cta, icon …).
 Everything else is plain HTML. Shared header/footer/lightbox are added here.
 """
-import os, re, shutil, html, json, datetime
+import os, re, shutil, html, json, datetime, hashlib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 DIST = os.path.join(ROOT, "dist")
 SITE_URL = "https://www.theasylumink.com"
+
+
+
+def asset_version(rel):
+    """Short fingerprint of a file's contents. Added to CSS/JS URLs so browsers fetch the
+    new file after every change (assets are cached for a year, see vercel.json)."""
+    with open(os.path.join(SRC, "assets", rel), "rb") as fh:
+        return hashlib.md5(fh.read()).hexdigest()[:10]
+
 
 INQUIRY = "https://form.jotform.com/260115672320143"
 EMAIL = "asylum@theasylumink.com"
@@ -572,7 +581,7 @@ def layout(page, body):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Nunito+Sans:ital,opsz,wght@0,6..12,400..800;1,6..12,400&display=swap">
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v={asset_version("css/site.css")}">
 {'<link rel="preload" as="image" href="/assets/video/hero-poster.webp" media="(min-width: 861px)" fetchpriority="high">' if slug == "" else ""}
 <script>document.documentElement.classList.add("js")</script>
 {ld}
@@ -649,7 +658,7 @@ def layout(page, body):
   <button class="lb-btn lb-prev" type="button" aria-label="Previous image">{icon("chev-left")}</button>
   <button class="lb-btn lb-next" type="button" aria-label="Next image">{icon("chev-right")}</button>
 </dialog>
-<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/site.js?v={asset_version("js/site.js")}" defer></script>
 </body>
 </html>
 '''
