@@ -246,17 +246,17 @@ def cta(title="Ready for some <em>ink therapy?</em>", text="Fill out an inquiry 
 def offer():
     """The 'We Offer' block shared by the service pages."""
     items = [
-        ("Tailored for Women", "We specialize in designs that resonate with femininity and personal expression. From elegant florals to minimalist symbols, our tattoos are crafted to celebrate your unique story and beauty."),
-        ("Personalized Experience", "We believe that getting a tattoo is a deeply personal journey. Our team takes the time to understand your vision and preferences, ensuring the final design perfectly aligns with your desires."),
-        ("Exceptional Safety Standards", "Your health and safety are paramount. We adhere to strict hygiene protocols and use top-quality, sterile equipment for each session, providing a safe and reassuring environment."),
-        ("Supportive Environment", "Our studio is designed to make you feel at home. We offer a welcoming, comfortable space where you can relax and enjoy the transformational experience of getting your tattoo."),
+        ("Just for women", "We only tattoo those who identify as women. It's nothing against men. So many women have never felt comfortable walking into a tattoo shop, and I wanted to change that."),
+        ("Your design, your way", "I draw your design before you come in. We go over it together and tweak the size and placement until you love it. Nothing touches your skin until you do."),
+        ("Clean, calm and safe", "Single use needles, sterile equipment and a space I keep spotless. Candles and music, not buzzing and shouting."),
+        ("Room for your people", "Bring your mom, your sister or your whole book club. Women travel in packs, and there's room for all of you."),
     ]
     f = "".join(f'<div class="feature"><span class="num">0{n}</span><h3>{t}</h3><p>{d}</p></div>'
                 for n, (t, d) in enumerate(items, 1))
     return f'''<section class="section on-ink" aria-labelledby="offer-title">
   <div class="wrap">
-    <div class="section-head reveal"><div><p class="eyebrow">{icon("spade")} Why The Asylum</p><h2 id="offer-title">We <em>offer</em></h2></div>
-    <p class="lede">One artist, one client, no walk-ins. A calm, private room built for women — and for the people they bring along.</p></div>
+    <div class="section-head reveal"><div><p class="eyebrow">{icon("spade")} Why The Asylum</p><h2 id="offer-title">Not your typical <em>tattoo shop</em></h2></div>
+    <p class="lede">One artist. One client at a time. No walk-ins, ever.</p></div>
     <div class="features reveal-stagger">{f}</div>
   </div>
 </section>'''
@@ -265,7 +265,7 @@ def offer():
 def quotes():
     q = [
         ("Abby Mandell", "https://www.google.com/maps/contrib/102809397781465365249",
-         "Alisha made my tattoo experience exactly what I wanted - safe, calm, welcoming, and fun! Her space is beautifully curated, she made me feel super comfortable, and I am exceptionally happy with the results."),
+         "Alisha made my tattoo experience exactly what I wanted: safe, calm, welcoming, and fun! Her space is beautifully curated, she made me feel super comfortable, and I am exceptionally happy with the results."),
         ("Madeline Bowie", "https://www.google.com/maps/contrib/114042013119883530794",
          "Great experience getting my tattoo at The Asylum! Alisha spent a lot of time adjusting the design and placement of my tattoo so I could get exactly what I wanted. The atmosphere of the space was very relaxing and comfortable. I will be back again!"),
         ("Dawn Burge", "https://www.google.com/maps/contrib/106251713249954024641",
@@ -381,14 +381,14 @@ PACKAGES = [  # name, description, price (USD), unit
     ("Midi-Tattoo", "Less than 2 inches with light detailing", 250, None),
     ("Maxi-Tattoo", "Less than 4 inches with moderate detailing", 375, None),
     ("Bevy", "Up to 3 medium tattoos, roughly 2 inches each, minimal detailing", 400, None),
-    ("Sticker Sleeve", "As many sleeve tattoos as fit in 5 hours, typically 5–10 medium tattoos", 1250, None),
+    ("Sticker Sleeve", "As many sleeve tattoos as fit in 5 hours, usually 5 to 10 medium tattoos", 1250, None),
     ("Baby Beast Tattoo", "Large piece, 6 inches with significant detailing", 500, None),
     ("Mama Beast Tattoo", "Large piece, 8 inches with significant detailing", 750, None),
     ("Big Beast Tattoo", "Large piece, 10 inches with significant detailing", 1000, None),
     ("Full Day Tattoo", "Large piece, 12+ inches with significant detailing", 1250, None),
     ("Ride or Die Posse", "One midi-tattoo shared by two people", 500, None),
     ("Ride or Die Posse to the Max", "One maxi-tattoo shared by two people", 750, None),
-    ("Posse Package", "One midi-tattoo for 3–4 people", 250, "per person"),
+    ("Posse Package", "One midi tattoo for 3 or 4 people", 250, "per person"),
     ("Girl Gang 5+", "One midi-tattoo for 5 or more people", 250, "per person"),
 ]
 
@@ -397,8 +397,8 @@ def business():
     return {
         "@type": ["TattooParlor", "LocalBusiness"], "@id": BIZ_ID,
         "name": "The Asylum", "alternateName": "The Asylum Ink",
-        "description": "Women-only, appointment-only fine line tattoo studio in downtown Lakeville, Minnesota, "
-                       "about 20 miles south of Minneapolis–Saint Paul. Black and grey fine line tattoos, "
+        "description": "Women only, appointment only fine line tattoo studio in downtown Lakeville, Minnesota, "
+                       "about 20 miles south of Minneapolis and Saint Paul. Black and grey fine line tattoos, "
                        "group and matching tattoos, and sticker sleeves by artist Alisha Perkins.",
         "slogan": "Fine Line Tattoos. Women Only. Safe Space. Elevated experience.",
         "url": SITE_URL + "/", "email": EMAIL,
@@ -409,14 +409,14 @@ def business():
         "geo": {"@type": "GeoCoordinates", "latitude": 44.648612, "longitude": -93.2431505},
         "hasMap": MAPS,
         "areaServed": [{"@type": "City", "name": c + ", MN"} for c in AREA_SERVED],
-        "priceRange": "$250–$1,250", "currenciesAccepted": "USD",
+        "priceRange": "$250 to $1,250", "currenciesAccepted": "USD",
         "founder": {"@id": ALISHA_ID}, "employee": {"@id": ALISHA_ID},
         "knowsAbout": ["Fine line tattoos", "Black and grey tattoos", "Group tattoos", "Matching tattoos",
                        "Sticker sleeve tattoos", "Birth flower tattoos", "Script tattoos"],
         "audience": {"@type": "PeopleAudience", "suggestedGender": "female", "suggestedMinAge": 18},
         "publicAccess": False,
         "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": n, "value": True}
-                           for n in ("Appointment only", "Women-only studio", "Room for groups and a support person")],
+                           for n in ("Appointment only", "Women only studio", "Room for groups and a support person")],
         "potentialAction": {"@type": "ReserveAction", "name": "Tattoo inquiry",
                             "target": {"@type": "EntryPoint", "urlTemplate": INQUIRY}},
         "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Tattoo packages", "itemListElement": [
@@ -548,7 +548,7 @@ def layout(page, body):
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="The Asylum — home"><img src="/assets/logo-black.png" alt="The Asylum" width="800" height="663"></a>
+    <a class="brand" href="/" aria-label="The Asylum home page"><img src="/assets/logo-black.png" alt="The Asylum" width="800" height="663"></a>
     <nav class="nav" aria-label="Main"><ul>{nav_html(active, slug)}</ul></nav>
     <div class="header-cta"><a class="btn btn--pink" href="{INQUIRY}" target="_blank" rel="noopener">Inquire {icon("arrow", "i--arrow")}</a></div>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu"><span class="label">Menu</span><span class="bars" aria-hidden="true"></span></button>
@@ -698,10 +698,10 @@ def write_extras(built):
     def ln(slug, label=None):
         p = pages[slug]
         return f"- [{label or p['title']}]({SITE_URL}/{slug}): {p['description']}"
-    pk = "\n".join(f"- {n}: {d} — ${p:,}{' ' + u if u else ''}" for n, d, p, u in PACKAGES)
+    pk = "\n".join(f"- {n}: {d}: ${p:,}{' ' + u if u else ''}" for n, d, p, u in PACKAGES)
     open(os.path.join(DIST, "llms.txt"), "w", encoding="utf-8").write(f"""# The Asylum
 
-> Women-only, appointment-only fine line tattoo studio in downtown Lakeville, Minnesota (Twin Cities south metro, about 20 miles south of Minneapolis–Saint Paul). Owner and artist: Alisha Perkins.
+> A women only, appointment only fine line tattoo studio in downtown Lakeville, Minnesota (Twin Cities south metro, about 20 miles south of Minneapolis and Saint Paul). Owner and artist: Alisha Perkins.
 
 ## Key facts
 - Address: 20779 Holyoke Ave, Suite 100, Lakeville, MN 55044. Entrance at the back of the building, off Howland Ave.
