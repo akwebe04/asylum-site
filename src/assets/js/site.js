@@ -71,6 +71,52 @@
     revealEls.forEach(function (el) { el.classList.add("is-in"); });
   }
 
+  /* homepage hero video: muted loop, pausable, no autoplay for reduced motion,
+     paused while off screen to save battery */
+  var hv = document.querySelector("[data-hero-video]");
+  if (hv) {
+    var video = hv.querySelector("video");
+    var toggle = hv.querySelector(".hero-video__toggle");
+    var useEl = toggle.querySelector("use");
+    var userPaused = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      (navigator.connection && navigator.connection.saveData);
+    function render() {
+      var playing = !video.paused;
+      toggle.setAttribute("aria-pressed", String(!playing));
+      toggle.setAttribute("aria-label", playing ? "Pause background video" : "Play background video");
+      useEl.setAttribute("href", playing ? "#i-pause" : "#i-play");
+    }
+    var inView = true;
+    function play() {
+      var p = video.play();
+      if (p && p.catch) p.catch(function () {
+        render();
+        // first play() can be rejected while the file is still loading; try again once it can play
+        video.addEventListener("canplay", function once() {
+          video.removeEventListener("canplay", once);
+          if (!userPaused && inView && video.paused) video.play().catch(render);
+        });
+      });
+    }
+    video.addEventListener("play", render);
+    video.addEventListener("pause", render);
+    video.addEventListener("playing", function () { hv.classList.add("is-playing"); });
+    toggle.addEventListener("click", function () {
+      if (video.paused) { userPaused = false; play(); } else { userPaused = true; video.pause(); }
+    });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          inView = en.isIntersecting;
+          if (en.isIntersecting && !userPaused) play();
+          else if (!en.isIntersecting && !video.paused) video.pause();
+        });
+      }, { threshold: 0.15 }).observe(hv);
+    }
+    if (!userPaused) play();
+    render();
+  }
+
   /* lightbox */
   var lb = document.getElementById("lightbox");
   if (lb && typeof lb.showModal === "function") {

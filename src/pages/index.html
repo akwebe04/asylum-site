@@ -3,9 +3,18 @@ title: Fine Line Tattoos for Women in Lakeville, MN | The Asylum
 description: Women only fine line tattoo studio in downtown Lakeville, MN, 20 miles south of the Twin Cities. Solo, group and matching tattoos from $250. By appointment.
 nav: home
 -->
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero hero--video" aria-labelledby="hero-title">
+  <div class="hero-video" data-hero-video>
+    <video muted loop playsinline preload="metadata" poster="/assets/video/hero-poster.webp" aria-hidden="true" tabindex="-1">
+      <source src="/assets/video/hero-854.mp4" type="video/mp4" media="(max-width: 860px)">
+      <source src="/assets/video/hero-1280.mp4" type="video/mp4">
+    </video>
+    <button class="hero-video__toggle" type="button" aria-label="Pause background video" aria-pressed="false">
+      <svg class="i" aria-hidden="true" focusable="false"><use href="#i-pause"/></svg>
+    </button>
+  </div>
   <div class="wrap">
-    <div class="reveal">
+    <div class="hero-copy">
       <ul class="hero-tags" aria-label="At a glance">
         <li>Fine line tattoos</li><li>Women only</li><li>Safe space</li><li>Elevated experience</li>
       </ul>
@@ -16,11 +25,6 @@ nav: home
         <a class="btn btn--pink" href="{{INQUIRY}}" target="_blank" rel="noopener">Start your inquiry {{icon("arrow", "i--arrow")}}</a>
         <a class="btn btn--ghost" href="/portfolio">See the work</a>
       </div>
-    </div>
-    <div class="hero-art reveal">
-      <div class="main">{{img("0174d0-affb153d9a", size="lg", eager=True, sizes="(max-width: 860px) 90vw, 45vw")}}</div>
-      <div class="inset">{{img("0174d0-ba54ab1429", eager=True, sizes="(max-width: 860px) 40vw, 20vw")}}</div>
-      <div class="badge" aria-hidden="true"><span>{{icon("spade")}}By appointment only</span></div>
     </div>
   </div>
 </section>
