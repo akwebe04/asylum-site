@@ -328,28 +328,24 @@ SPRITE = '''<svg width="0" height="0" style="position:absolute" aria-hidden="tru
 
 # ---------------------------------------------------------------- navigation
 NAV = [
-    ("services", "Services", [
+    ("services", "Tattoos", [
         ("fine-line-tattoos-mn", "Fine Line Tattoos"),
-        ("group-tattoos-mn", "Group Tattoos"),
-        ("sticker-sleeve-tattoos-mn", "Sticker Sleeve Tattoos"),
-        ("servicesandpricing", "Services &amp; Pricing"),
+        ("group-tattoos-mn", "Group &amp; Matching"),
+        ("sticker-sleeve-tattoos-mn", "Sticker Sleeves"),
+        ("servicesandpricing", "Pricing"),
     ]),
+    ("portfolio", "Portfolio", "portfolio"),
     ("about", "About", [
         ("artist-alisha-perkins", "Artist Alisha Perkins"),
         ("the-asylum-tattoo-studio-lakeville-mn", "The Studio"),
-        ("about-5", "Apprentice Lyla Perkins"),
     ]),
-    ("portfolio", "Portfolio", "portfolio"),
-    ("before", "Before You Book", [
-        ("faqs", "FAQs"),
-        ("pre-post-care", "Pre &amp; Post Care"),
-        ("tattoo-cancellation-deposit-policy", "Cancellation &amp; Deposit"),
-        ("booking-contact", "Booking &amp; Contact"),
+    ("booking", "Booking", [
+        ("faqs", "Before You Book"),
+        ("booking-contact", "How to Book &amp; Contact"),
+        ("pre-post-care", "Aftercare"),
     ]),
-    ("blog", "Blog", "blog"),
     ("gift-cards", "Gift Cards", "gift-cards"),
 ]
-
 
 def nav_html(active, slug):
     out = []
@@ -478,7 +474,7 @@ def structured_data(page, body, canonical, og_img):
     graph = [business(), alisha(),
              {"@type": "WebSite", "@id": SITE_URL + "/#website", "url": SITE_URL + "/", "name": "The Asylum",
               "publisher": {"@id": BIZ_ID}, "inLanguage": "en-US"}]
-    webpage = {"@type": "AboutPage" if slug in ("artist-alisha-perkins", "the-asylum-tattoo-studio-lakeville-mn", "about-5")
+    webpage = {"@type": "AboutPage" if slug in ("artist-alisha-perkins", "the-asylum-tattoo-studio-lakeville-mn")
                else "ContactPage" if slug == "booking-contact" else "WebPage",
                "@id": canonical + "#webpage", "url": canonical, "name": page["title"], "description": page["description"],
                "isPartOf": {"@id": SITE_URL + "/#website"}, "about": {"@id": BIZ_ID},
@@ -578,12 +574,12 @@ def layout(page, body):
         <a href="mailto:{EMAIL}">{EMAIL}</a></address>
       </div>
       <div>
-        <h2>Services</h2>
+        <h2>Tattoos</h2>
         <ul>
           <li><a href="/fine-line-tattoos-mn">Fine Line Tattoos</a></li>
-          <li><a href="/group-tattoos-mn">Group Tattoos</a></li>
-          <li><a href="/sticker-sleeve-tattoos-mn">Sticker Sleeve Tattoos</a></li>
-          <li><a href="/servicesandpricing">Services &amp; Pricing</a></li>
+          <li><a href="/group-tattoos-mn">Group &amp; Matching</a></li>
+          <li><a href="/sticker-sleeve-tattoos-mn">Sticker Sleeves</a></li>
+          <li><a href="/servicesandpricing">Pricing</a></li>
           <li><a href="/portfolio">Portfolio</a></li>
           <li><a href="/gift-cards">Gift Cards</a></li>
         </ul>
@@ -593,11 +589,9 @@ def layout(page, body):
         <ul>
           <li><a href="/artist-alisha-perkins">Artist Alisha Perkins</a></li>
           <li><a href="/the-asylum-tattoo-studio-lakeville-mn">The Studio</a></li>
-          <li><a href="/about-5">Apprentice Lyla Perkins</a></li>
-          <li><a href="/faqs">FAQs</a></li>
-          <li><a href="/pre-post-care">Pre &amp; Post Care</a></li>
-          <li><a href="/tattoo-cancellation-deposit-policy">Cancellation &amp; Deposit</a></li>
-          <li><a href="/booking-contact">Booking &amp; Contact</a></li>
+          <li><a href="/faqs">Before You Book</a></li>
+          <li><a href="/booking-contact">How to Book &amp; Contact</a></li>
+          <li><a href="/pre-post-care">Aftercare</a></li>
           <li><a href="/blog">Blog</a></li>
         </ul>
       </div>
@@ -732,7 +726,7 @@ def write_extras(built):
 {ln("faqs")}
 {ln("booking-contact")}
 {ln("pre-post-care")}
-{ln("tattoo-cancellation-deposit-policy")}
+- Deposits & cancellation policy: {SITE_URL}/faqs#deposits
 {ln("artist-alisha-perkins")}
 {ln("the-asylum-tattoo-studio-lakeville-mn")}
 {ln("portfolio")}

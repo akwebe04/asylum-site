@@ -120,13 +120,22 @@
   var filters = document.querySelector("[data-filters]");
   if (filters) {
     var items = document.querySelectorAll("[data-gallery] [data-tags]");
-    filters.addEventListener("click", function (e) {
-      var chip = e.target.closest(".chip");
-      if (!chip) return;
+    function applyFilter(chip) {
       filters.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", String(c === chip)); });
       var f = chip.dataset.filter;
       items.forEach(function (it) { it.hidden = f !== "all" && it.dataset.tags.split(" ").indexOf(f) === -1; });
+    }
+    filters.addEventListener("click", function (e) {
+      var chip = e.target.closest(".chip");
+      if (!chip) return;
+      applyFilter(chip);
+      var url = new URL(window.location.href);
+      if (chip.dataset.filter === "all") url.searchParams.delete("filter"); else url.searchParams.set("filter", chip.dataset.filter);
+      history.replaceState(null, "", url);
     });
+    var initial = new URLSearchParams(window.location.search).get("filter");
+    var initialChip = initial && filters.querySelector('.chip[data-filter="' + initial.replace(/[^a-z]/g, "") + '"]');
+    if (initialChip) applyFilter(initialChip);
   }
 
   /* contact form: opens the visitor's email app, pre-filled (no server needed) */

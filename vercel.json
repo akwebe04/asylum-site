@@ -9,6 +9,8 @@
     { "source": "/blog/categories/:slug*", "destination": "/blog", "permanent": true },
     { "source": "/blog/page/:n*", "destination": "/blog", "permanent": true },
     { "source": "/about", "destination": "/artist-alisha-perkins", "permanent": true },
+    { "source": "/about-5", "destination": "/artist-alisha-perkins#lyla", "permanent": true },
+    { "source": "/tattoo-cancellation-deposit-policy", "destination": "/faqs#deposits", "permanent": true },
     { "source": "/tattoo-studio-lakeville-mn", "destination": "/the-asylum-tattoo-studio-lakeville-mn", "permanent": true },
     { "source": "/post/10-best-minnesota-tattoos-for-women", "destination": "/fine-line-tattoos-mn", "permanent": true }
   ],

@@ -8,7 +8,7 @@ service: Fine line tattoo|250|1250
 <section class="page-hero page-hero--arch">
   <div class="wrap">
     <div class="reveal">
-      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">&#9824;</span>Services<span aria-hidden="true">&#9824;</span>Fine Line Tattoos</nav>
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">&#9824;</span>Tattoos<span aria-hidden="true">&#9824;</span>Fine Line Tattoos</nav>
       <h1>Fine Line Tattoos in <em>Lakeville &amp; the Twin Cities</em></h1>
       <p class="lede">Welcome to The Asylum, where art and skin merge to create stunning fine-line tattoos designed especially for women.</p>
       <div class="prose"><p>Our studio specializes in delicate, intricate designs that celebrate femininity and personal expression. Whether you're envisioning your first tattoo or looking to add a unique piece to your collection, we offer a personalized and comfortable experience, ensuring that each design not only enhances your beauty but also holds a meaningful connection to your personal story.</p></div>
@@ -21,26 +21,28 @@ service: Fine line tattoo|250|1250
 <section class="section section--paper2" aria-labelledby="choose-title">
   <div class="wrap">
     <div class="section-head reveal">
-      <div><p class="eyebrow">{{icon("spade")}} Packages</p><h2 id="choose-title">Choose your <em>tattoo</em></h2></div>
+      <div><p class="eyebrow">{{icon("spade")}} Packages</p><h2 id="choose-title">Single tattoo <em>pricing</em></h2></div>
       <a class="link-arrow" href="/servicesandpricing">See pricing {{icon("arrow")}}</a>
     </div>
-    <div class="cards reveal-stagger">
-      <a class="card" href="/servicesandpricing">
-        <div class="card__media">{{img("0174d0-dd3769a9b8")}}</div>
-        <div class="card__body"><h3>Single Tattoos</h3><p>Looking for just one special tattoo? We offer a variety of options depending on how big and detailed you want to get!</p>
-          <div class="card__meta"><span>From <span class="card__price">$250</span></span>{{icon("arrow")}}</div></div>
-      </a>
-      <a class="card" href="/group-tattoos-mn">
-        <div class="card__media">{{img("a67e75-b347c9e17a")}}</div>
-        <div class="card__body"><h3>Group Tattoos</h3><p>Get a tattoo with your bestie, significant other, sibling, parent, or a whole group of ladies!</p>
-          <div class="card__meta"><span>From <span class="card__price">$250</span> pp</span>{{icon("arrow")}}</div></div>
-      </a>
-      <a class="card" href="/sticker-sleeve-tattoos-mn">
-        <div class="card__media">{{img("a67e75-8065a54690")}}</div>
-        <div class="card__body"><h3>Multiple Tattoos</h3><p>Want to get multiple tattoos or even a whole sleeve? Let us know what you are looking for, and we can do it.</p>
-          <div class="card__meta"><span>From <span class="card__price">$400</span></span>{{icon("arrow")}}</div></div>
-      </a>
+    <div class="price-groups reveal-stagger">
+      <article class="price-group">
+        <header><h3 style="font-size:var(--fs-h4);margin:0">Small &amp; medium</h3><span class="tag">Light to moderate detail</span></header>
+        <ul class="price-list">
+          <li class="price-item"><h3>Midi-Tattoo</h3><p>Less than 2 inches with light detailing</p><span class="price"><small>Starts at</small>$250*</span></li>
+          <li class="price-item"><h3>Maxi-Tattoo</h3><p>Less than 4 inches with moderate detailing</p><span class="price">$375*</span></li>
+        </ul>
+      </article>
+      <article class="price-group">
+        <header><h3 style="font-size:var(--fs-h4);margin:0">Larger pieces</h3><span class="tag">Significant detail</span></header>
+        <ul class="price-list">
+          <li class="price-item"><h3>Baby Beast</h3><p>6 inches</p><span class="price">$500*</span></li>
+          <li class="price-item"><h3>Mama Beast</h3><p>8 inches</p><span class="price">$750*</span></li>
+          <li class="price-item"><h3>Big Beast</h3><p>10 inches</p><span class="price">$1000*</span></li>
+          <li class="price-item"><h3>Full Day</h3><p>12+ inches</p><span class="price">$1250*</span></li>
+        </ul>
+      </article>
     </div>
+    <p class="muted reveal" style="margin-top:20px;font-size:var(--fs-sm)">*Pricing is subject to change if tattoo is more detailed. Getting more than one? See <a href="/sticker-sleeve-tattoos-mn">sticker sleeves</a>, or bring a friend with <a href="/group-tattoos-mn">group tattoos</a>.</p>
   </div>
 </section>
 
@@ -63,15 +65,13 @@ service: Fine line tattoo|250|1250
   </div>
 </section>
 
-{{offer()}}
-
 <section class="section" aria-labelledby="work-title">
   <div class="wrap">
     <div class="section-head reveal">
       <div><p class="eyebrow">{{icon("spade")}} Portfolio</p><h2 id="work-title">Our <em>work</em></h2></div>
-      <a class="link-arrow" href="/portfolio">See everything {{icon("arrow")}}</a>
+      <a class="link-arrow" href="/portfolio?filter=work">See all {{icon("arrow")}}</a>
     </div>
-    {{gallery(["0174d0-c77b0fef0b", "0174d0-ba54ab1429", "0174d0-24e53f7d9a", "0174d0-22cda00094", "0174d0-eb1b94eff0", "0174d0-6e9c0bcf12", "0174d0-bfb65b09c1", "a67e75-92c9c74f2e", "a67e75-7dc77bc1f5", "0174d0-b6993b4195", "0174d0-f15b6409fa", "0174d0-0db3a56fd3", "0174d0-529b96329d", "0174d0-e1c9363f58", "0174d0-ce7eb52230", "0174d0-dd3769a9b8", "0174d0-29be7ead4f", "0174d0-952a50d0db", "0174d0-26ae577f12", "0174d0-395e5182a9", "0174d0-220f154cdb", "0174d0-1cc6f3ab51", "0174d0-46d0b0c3bc", "0174d0-97f12513db", "0174d0-df787628bf"])}}
+    {{gallery(["0174d0-c77b0fef0b", "0174d0-ba54ab1429", "0174d0-24e53f7d9a", "0174d0-22cda00094", "0174d0-eb1b94eff0", "0174d0-6e9c0bcf12", "0174d0-bfb65b09c1", "a67e75-92c9c74f2e"], "gallery gallery--3")}}
   </div>
 </section>
 

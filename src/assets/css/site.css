@@ -273,6 +273,15 @@ h1 em, h2 em, h3 em { color: var(--pink-ink); }
 .areas { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .areas li { padding: 6px 12px; border-radius: 999px; background: var(--blush-2); font-size: var(--fs-sm); }
 .post-meta a { color: inherit; text-decoration-color: var(--pink); }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.toc .chip { display: inline-flex; align-items: center; text-decoration: none; color: var(--ink); }
+.toc .chip:hover { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.checklist--cols { columns: 2 240px; column-gap: 28px; }
+.checklist--cols li { break-inside: avoid; }
+.facts a { color: var(--pink-ink); }
+.studio-team { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
+.studio-team img { border-radius: var(--radius-lg); aspect-ratio: 4 / 5; object-fit: cover; width: 100%; box-shadow: var(--shadow); }
+@media (max-width: 760px) { .studio-team { grid-template-columns: 1fr; } .studio-team img { max-width: 360px; } }
 .hero .lede { max-width: 44ch; }
 .hero-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 0 28px; }
 .hero-tags li {

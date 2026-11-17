@@ -1,7 +1,7 @@
 # The Asylum — website refresh
 
-A modern rebuild of [theasylumink.com](https://www.theasylumink.com/). Every page,
-URL and image from the Wix site is kept (15 pages + blog + 5 posts); the look is new.
+A modern rebuild of [theasylumink.com](https://www.theasylumink.com/). All content and images from the Wix site are kept; the look is new. The 15 Wix pages
+were consolidated to 13 (+ 5 blog posts) — see *Site structure* below.
 Design direction follows **The Asylum — Brand Context Brief** (Claude Docs).
 
 ## Build & preview
@@ -29,6 +29,28 @@ Then open http://localhost:4321. No dependencies beyond Python 3.
 
 URLs match the old site exactly (`/servicesandpricing`, `/group-tattoos-mn`, `/post/...`),
 so existing links and Google rankings carry over. `dist/` also gets `sitemap.xml` and `robots.txt`.
+
+## Site structure
+
+| Nav | Page | URL | Job |
+|---|---|---|---|
+| — | Home | `/` | Feeling, proof, three ways in, quick answers, "We offer" (only place it appears) |
+| Tattoos | Fine Line Tattoos | `/fine-line-tattoos-mn` | Solo tattoos + solo pricing |
+| Tattoos | Group & Matching | `/group-tattoos-mn` | Pairs and groups |
+| Tattoos | Sticker Sleeves | `/sticker-sleeve-tattoos-mn` | Bevy + sticker sleeve |
+| Tattoos | Pricing | `/servicesandpricing` | Every price side by side |
+| Portfolio | Portfolio | `/portfolio` | The only full gallery (`?filter=work|matching|studio`) |
+| About | Alisha Perkins | `/artist-alisha-perkins` | Her story + apprentice Lyla (`#lyla`) |
+| About | The Studio | `/the-asylum-tattoo-studio-lakeville-mn` | The room, the name, map, getting here |
+| Booking | Before You Book | `/faqs` | Essentials, prep, health check, deposits (`#deposits`), all FAQs |
+| Booking | How to Book & Contact | `/booking-contact` | Inquiry tips, contact, map |
+| Booking | Aftercare | `/pre-post-care` | After the appointment only |
+| Gift Cards | Gift Cards | `/gift-cards` | |
+| footer | Blog + 5 posts | `/blog`, `/post/...` | Evergreen guides |
+
+Retired (301 redirects in `vercel.json`): `/about-5` → `/artist-alisha-perkins#lyla`,
+`/tattoo-cancellation-deposit-policy` → `/faqs#deposits`.
+**Each rule lives in one place** — link to `/faqs#deposits`, `#health` or `#prepare` instead of repeating it.
 
 ## Design system
 
@@ -75,8 +97,8 @@ Built in automatically by `build.py`:
 2. **Contact form.** Opens the visitor's email app pre-filled (no server needed). Swap for
    Formspree/Netlify Forms if you want submissions collected.
 3. **Copy changed from the original — please approve:**
-   - *Apprentice page:* removed the placeholder phone "123-456-7890" and the Wix template
-     text under "What is an apprentice?"; replaced with a short real answer.
+   - *Apprentice page:* merged into Alisha's page (Lyla isn't taking bookings); placeholder
+     phone "123-456-7890" and Wix template text removed.
    - *Studio page:* "Stop by our studio" → "Visits are by appointment only" (no walk-ins).
    - *Home hero:* new headline "A room of your own, and a tattoo to show for it." (from the brief).
    - *Group page:* added "Perfect for" tags and a 3-step "how group sessions work".
