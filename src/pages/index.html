@@ -4,47 +4,57 @@ description: Women-only fine line tattoo studio in downtown Lakeville, MN, 20 mi
 nav: home
 -->
 <section class="hero" aria-labelledby="hero-title">
-  <div class="wrap hero__grid">
-    <div class="hero__copy">
+  <div class="wrap">
+    <div class="reveal">
+      <ul class="hero-tags" aria-label="At a glance">
+        <li>Fine line tattoos</li><li>Women only</li><li>Safe space</li><li>Elevated experience</li>
+      </ul>
       <h1 class="hero-kicker" id="hero-title">Fine line tattoo studio for women in Lakeville, MN</h1>
-      <p class="hero-title"><span>A room of your own,</span> <span>and a tattoo</span> <span>to show for it.</span></p>
-      <p class="hero-bio">Fine line tattoos. Women only. Safe space. Elevated experience.</p>
+      <p class="hero-title">A room of your own, and a tattoo to <em>show for it.</em></p>
       <p class="lede">Discover The Asylum, the premier female-only fine line tattoo studio in the Twin Cities. We create empowering and personalized designs in a safe, welcoming environment in downtown Lakeville.</p>
       <div class="btn-row">
-        <a class="btn" href="{{INQUIRY}}" target="_blank" rel="noopener">Start your inquiry</a>
+        <a class="btn btn--pink" href="{{INQUIRY}}" target="_blank" rel="noopener">Start your inquiry {{icon("arrow", "i--arrow")}}</a>
         <a class="btn btn--ghost" href="/portfolio">See the work</a>
       </div>
     </div>
-    <figure class="hero__frame">
-      {{img("0174d0-affb153d9a", size="lg", eager=True, sizes="(max-width: 860px) 90vw, 42vw")}}
-      <figcaption>Alisha at work in the studio, downtown Lakeville</figcaption>
-    </figure>
-    {{stem("stem-art stem-art--hero")}}
+    <div class="hero-art reveal">
+      <div class="main">{{img("0174d0-affb153d9a", size="lg", eager=True, sizes="(max-width: 860px) 90vw, 45vw")}}</div>
+      <div class="inset">{{img("0174d0-ba54ab1429", eager=True, sizes="(max-width: 860px) 40vw, 20vw")}}</div>
+      <div class="badge" aria-hidden="true"><span>{{icon("spade")}}By appointment only</span></div>
+    </div>
   </div>
 </section>
 
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track">
+    <div class="marquee__group"><span>Fine line</span>{{icon("spade")}}<span>Women only</span>{{icon("spade")}}<span>Black &amp; grey</span>{{icon("spade")}}<span>Groups welcome</span>{{icon("spade")}}<span>Downtown Lakeville</span>{{icon("spade")}}<span>Ink therapy</span>{{icon("spade")}}</div>
+    <div class="marquee__group"><span>Fine line</span>{{icon("spade")}}<span>Women only</span>{{icon("spade")}}<span>Black &amp; grey</span>{{icon("spade")}}<span>Groups welcome</span>{{icon("spade")}}<span>Downtown Lakeville</span>{{icon("spade")}}<span>Ink therapy</span>{{icon("spade")}}</div>
+  </div>
+</div>
+
 <section class="section" aria-labelledby="fl-title">
   <div class="wrap split">
-    <div class="split__media">
+    <div class="split__media reveal">
       {{img("0174d0-a378fcc8d0", size="lg")}}
       {{img("0174d0-cdd5cadc6d", cls="float")}}
     </div>
-    <div >
-      <h2 id="fl-title">Fine Line Tattoos</h2>
+    <div class="reveal">
+      <p class="eyebrow">{{icon("spade")}} Our specialty</p>
+      <h2 id="fl-title">Fine Line <em>Tattoos</em></h2>
       <div class="prose">
         <p>Fine-line tattoos are celebrated for their delicate and precise artwork. They utilize thin, clean lines to create intricate designs that often feature a high level of detail. This style is perfect for subtle, elegant personal symbolism and aesthetic beauty expressions.</p>
         <p>Experience a personalized and meticulous approach that transforms your vision into a beautifully inked reality.</p>
       </div>
-      <div class="btn-row"><a class="link-arrow" href="/fine-line-tattoos-mn">Learn more</a></div>
+      <div class="btn-row"><a class="link-arrow" href="/fine-line-tattoos-mn">Learn more {{icon("arrow")}}</a></div>
     </div>
   </div>
 </section>
 
 <section class="section section--paper2" aria-labelledby="work-title">
   <div class="wrap">
-    <div class="section-head">
-      <div><h2 id="work-title">Our work</h2></div>
-      <a class="link-arrow" href="/portfolio">See more</a>
+    <div class="section-head reveal">
+      <div><p class="eyebrow">{{icon("spade")}} Portfolio</p><h2 id="work-title">Our <em>work</em></h2></div>
+      <a class="link-arrow" href="/portfolio">See more {{icon("arrow")}}</a>
     </div>
     {{strip(["0174d0-bfb65b09c1", "0174d0-22cda00094", "0174d0-a378fcc8d0", "0174d0-97f12513db", "0174d0-ce7eb52230", "0174d0-c77b0fef0b"])}}
   </div>
@@ -52,25 +62,25 @@ nav: home
 
 <section class="section" aria-labelledby="ways-title">
   <div class="wrap">
-    <div class="section-head">
-      <div><h2 id="ways-title">Solo, with your bestie, or the whole girl gang</h2></div>
+    <div class="section-head reveal">
+      <div><p class="eyebrow">{{icon("spade")}} Choose your tattoo</p><h2 id="ways-title">Solo, with your bestie, or the <em>whole girl gang</em></h2></div>
       <p class="lede">Whether you are looking for a mini tattoo or a whole sleeve, with your bestie or your whole girl gang — we have options for you.</p>
     </div>
-    <div class="cards">
+    <div class="cards reveal-stagger">
       <a class="card" href="/fine-line-tattoos-mn">
         <div class="card__media">{{img("0174d0-62a5196bcf")}}</div>
         <div class="card__body"><h3>Single Tattoos</h3><p>Looking for just one special tattoo? We offer a variety of options depending on how big and detailed you want to get.</p>
-          <div class="card__meta"><span>From <span class="card__price">$250</span></span></div></div>
+          <div class="card__meta"><span>From <span class="card__price">$250</span></span>{{icon("arrow", "i--stroke")}}</div></div>
       </a>
       <a class="card" href="/group-tattoos-mn">
         <div class="card__media">{{img("0174d0-57e7967aec")}}</div>
         <div class="card__body"><h3>Group Tattoos</h3><p>Get a tattoo with your bestie, significant other, sibling, parent, or a whole group of ladies.</p>
-          <div class="card__meta"><span>From <span class="card__price">$250</span> pp</span></div></div>
+          <div class="card__meta"><span>From <span class="card__price">$250</span> pp</span>{{icon("arrow", "i--stroke")}}</div></div>
       </a>
       <a class="card" href="/sticker-sleeve-tattoos-mn">
         <div class="card__media">{{img("a67e75-8065a54690")}}</div>
         <div class="card__body"><h3>Multiple Tattoos</h3><p>Want to get multiple tattoos or even a whole sleeve? Let us know what you are looking for, and we can do it.</p>
-          <div class="card__meta"><span>From <span class="card__price">$400</span></span></div></div>
+          <div class="card__meta"><span>From <span class="card__price">$400</span></span>{{icon("arrow", "i--stroke")}}</div></div>
       </a>
     </div>
   </div>
@@ -80,11 +90,11 @@ nav: home
 
 <section class="section on-ink" aria-labelledby="room-title">
   <div class="wrap">
-    <div class="section-head">
-      <div><h2 id="room-title">Sophistication, and a little bad ass-ness</h2></div>
+    <div class="section-head reveal">
+      <div><p class="eyebrow">{{icon("spade")}} The studio</p><h2 id="room-title">Sophistication, and a little <em>bad ass-ness</em></h2></div>
       <div>
         <p class="lede">We are located in Lakeville, MN, about 20 miles south of the Twin Cities. Our studio is a combination of sophistication and bad ass-ness while always kept to the highest safety standards.</p>
-        <div class="btn-row"><a class="btn btn--ghost" href="/the-asylum-tattoo-studio-lakeville-mn">See the studio</a></div>
+        <div class="btn-row"><a class="btn btn--ghost" href="/the-asylum-tattoo-studio-lakeville-mn">See the studio {{icon("arrow", "i--arrow")}}</a></div>
       </div>
     </div>
     {{mosaic()}}
@@ -93,24 +103,25 @@ nav: home
 
 <section class="section" aria-labelledby="girl-title">
   <div class="wrap split split--rev">
-    <div class="split__media split__media--arch">
+    <div class="split__media split__media--arch reveal">
       {{img("0174d0-01452c3772", size="lg", alt="Tattoo artist Alisha Perkins at work")}}
     </div>
-    <div >
-      <h2 id="girl-title">The girl in The Asylum</h2>
+    <div class="reveal">
+      <p class="eyebrow">{{icon("spade")}} Tattoo Artist Alisha Perkins</p>
+      <h2 id="girl-title">The girl in <em>The Asylum</em></h2>
       <div class="prose">
         <p>My love of tattoos started when I was young. I remember finding beauty in telling the world who you were without speaking a word. The funny part was that for far too long, I held back on allowing myself to say to the world who I was through tattoos for fear of rejection.</p>
         <p>Now, I am on a mission to break the stigma and prove that tattoos can be beautiful and classy and that mental health is as important as physical health.</p>
       </div>
-      <div class="btn-row"><a class="btn" href="/artist-alisha-perkins">About me</a></div>
+      <div class="btn-row"><a class="btn" href="/artist-alisha-perkins">About me {{icon("arrow", "i--arrow")}}</a></div>
     </div>
   </div>
 </section>
 
 <section class="section section--blush" aria-labelledby="reviews-title">
   <div class="wrap">
-    <div class="section-head">
-      <div><h2 id="reviews-title">Safe, calm, welcoming</h2></div>
+    <div class="section-head reveal">
+      <div><p class="eyebrow">{{icon("spade")}} Kind words</p><h2 id="reviews-title">Safe, calm, <em>welcoming</em></h2></div>
       <p class="lede">What clients say after an afternoon in the chair.</p>
     </div>
     {{quotes()}}
@@ -119,12 +130,13 @@ nav: home
 
 <section class="section" aria-labelledby="mind-title">
   <div class="wrap grid-2" style="align-items:center">
-    <div >
-      <h2 id="mind-title">Have a tattoo in mind?</h2>
+    <div class="reveal">
+      <p class="eyebrow">{{icon("spade")}} How booking works</p>
+      <h2 id="mind-title">Have a tattoo <em>in mind?</em></h2>
       <p class="lede">Fill out the short Tattoo Inquiry Form and let's get started creating your brand-new tattoo.</p>
-      <div class="btn-row"><a class="btn" href="{{INQUIRY}}" target="_blank" rel="noopener">Tattoo inquiry</a><a class="btn btn--ghost" href="/booking-contact">Booking details</a></div>
+      <div class="btn-row"><a class="btn" href="{{INQUIRY}}" target="_blank" rel="noopener">Tattoo inquiry {{icon("arrow", "i--arrow")}}</a><a class="btn btn--ghost" href="/booking-contact">Booking details</a></div>
     </div>
-    <ol class="steps">
+    <ol class="steps reveal">
       <li><div><strong>Send your inquiry</strong><p>Be as detailed as possible — size, placement, and any inspiration photos.</p></div></li>
       <li><div><strong>Hear back from The Asylum</strong><p>Wait for a response before booking. No walk-ins, ever.</p></div></li>
       <li><div><strong>Book &amp; place your deposit</strong><p>Deposits hold your time and are non-refundable, with one reschedule allowed.</p></div></li>
@@ -135,11 +147,11 @@ nav: home
 
 <section class="section section--paper2" aria-labelledby="glance-title">
   <div class="wrap">
-    <div class="section-head">
-      <div><h2 id="glance-title">The Asylum, at a glance</h2></div>
-      <a class="link-arrow" href="/faqs">All FAQs</a>
+    <div class="section-head reveal">
+      <div><p class="eyebrow">{{icon("spade")}} Quick answers</p><h2 id="glance-title">The Asylum, <em>at a glance</em></h2></div>
+      <a class="link-arrow" href="/faqs">All FAQs {{icon("arrow")}}</a>
     </div>
-    <dl class="facts">
+    <dl class="facts reveal-stagger">
       <div><dt>What is The Asylum?</dt><dd>A women-only fine line tattoo studio owned by tattoo artist Alisha Perkins. We only tattoo those who identify as women.</dd></div>
       <div><dt>Where is it?</dt><dd>20779 Holyoke Ave, Suite 100, in downtown Lakeville, MN — about 20 miles south of Minneapolis and St. Paul. The entrance is on the back of the building, off Howland Ave.</dd></div>
       <div><dt>What are the hours?</dt><dd>By appointment only. There are no walk-ins; start with the tattoo inquiry form.</dd></div>

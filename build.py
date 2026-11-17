@@ -199,13 +199,13 @@ def gallery(ids, cls="gallery", tags=False):
 
 
 def strip(ids):
-    return gallery(ids, "gallery-strip")
+    return gallery(ids, "gallery-strip reveal-stagger")
 
 
 def mosaic(ids=None):
     ids = ids or STUDIO[:7]
     items = "".join(g_item(i, sizes="(max-width: 760px) 50vw, 600px") for i in ids)
-    return f'<div class="mosaic" data-gallery>{items}</div>'
+    return f'<div class="mosaic reveal-stagger" data-gallery>{items}</div>'
 
 
 def portfolio():
@@ -228,55 +228,36 @@ def stars():
     return '<div class="stars" aria-label="5 out of 5 stars">' + icon("star") * 5 + "</div>"
 
 
-# A single-weight fine-line stem: drawn on load in the home hero, static elsewhere.
-STEM_PATHS = [
-    ("stem", "M150 760 C 140 650, 175 560, 160 470 C 147 390, 120 330, 140 250 C 152 200, 175 160, 185 110"),
-    ("leaf", "M162 560 C 120 545, 85 560, 62 530 C 100 515, 140 525, 162 560"),
-    ("leaf", "M152 430 C 195 410, 230 425, 250 395 C 212 382, 175 392, 152 430"),
-    ("leaf", "M134 300 C 98 285, 72 296, 55 268 C 88 256, 118 266, 134 300"),
-    ("leaf", "M147 215 C 172 200, 190 205, 200 185 C 178 178, 160 188, 147 215"),
-    ("petal", "M185 110 C 160 95, 150 60, 172 48 C 185 62, 190 85, 185 110"),
-    ("petal", "M185 110 C 195 80, 205 45, 190 25 C 175 45, 178 80, 185 110"),
-    ("petal", "M185 110 C 200 85, 225 70, 240 85 C 228 100, 205 108, 185 110"),
-    ("petal", "M185 110 C 165 110, 140 118, 132 102 C 150 92, 168 98, 185 110"),
-    ("petal", "M185 110 C 210 112, 232 125, 228 140 C 210 140, 196 128, 185 110"),
-]
-
-
-def stem(cls="stem-art"):
-    paths = "".join(f'<path class="{k}" style="--i:{i}" pathLength="1" d="{d}"/>' for i, (k, d) in enumerate(STEM_PATHS))
-    return f'<svg class="{cls}" viewBox="40 0 220 770" aria-hidden="true" focusable="false">{paths}</svg>'
-
-
-def cta(title="Ready for some ink therapy?", text="Fill out an inquiry form to get started. Every tattoo is by appointment.",
-        label="Start your inquiry", href=None):
+def cta(title="Ready for some <em>ink therapy?</em>", text="Fill out an inquiry form to get started.",
+        label="Start your inquiry", href=None, eyebrow="By appointment only"):
     href = href or INQUIRY
-    return f'''<section class="cta-band on-ink" aria-labelledby="cta-title">
-  <div class="wrap cta-band__inner">
-    <div>
-      <h2 id="cta-title">{title}</h2>
-      <p class="lede">{text}</p>
-      <div class="btn-row"><a class="btn btn--pink" href="{href}" target="_blank" rel="noopener">{label}</a></div>
-    </div>
-    {stem("stem-art stem-art--quiet")}
+    return f'''<section class="cta-band on-pink" aria-labelledby="cta-title">
+  <svg class="spade-bg" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spade"/></svg>
+  <svg class="spade-bg left" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spade"/></svg>
+  <div class="wrap reveal">
+    <p class="eyebrow">{icon("spade")} {eyebrow}</p>
+    <h2 id="cta-title">{title}</h2>
+    <p class="lede">{text}</p>
+    <div class="btn-row"><a class="btn" href="{href}" target="_blank" rel="noopener">{label} {icon("arrow", "i--arrow")}</a></div>
   </div>
 </section>'''
 
 
 def offer():
-    """'We offer' — lives once, on the homepage."""
+    """The 'We Offer' block shared by the service pages."""
     items = [
-        ("Tailored for women", "We specialize in designs that resonate with femininity and personal expression. From elegant florals to minimalist symbols, our tattoos are crafted to celebrate your unique story and beauty."),
-        ("A personalized experience", "We believe that getting a tattoo is a deeply personal journey. We take the time to understand your vision and preferences, ensuring the final design perfectly aligns with your desires."),
-        ("Exceptional safety standards", "Your health and safety are paramount. We adhere to strict hygiene protocols and use top-quality, sterile equipment for each session, providing a safe and reassuring environment."),
-        ("A supportive environment", "Our studio is designed to make you feel at home: a welcoming, comfortable space where you can relax and enjoy getting your tattoo."),
+        ("Tailored for Women", "We specialize in designs that resonate with femininity and personal expression. From elegant florals to minimalist symbols, our tattoos are crafted to celebrate your unique story and beauty."),
+        ("Personalized Experience", "We believe that getting a tattoo is a deeply personal journey. Our team takes the time to understand your vision and preferences, ensuring the final design perfectly aligns with your desires."),
+        ("Exceptional Safety Standards", "Your health and safety are paramount. We adhere to strict hygiene protocols and use top-quality, sterile equipment for each session, providing a safe and reassuring environment."),
+        ("Supportive Environment", "Our studio is designed to make you feel at home. We offer a welcoming, comfortable space where you can relax and enjoy the transformational experience of getting your tattoo."),
     ]
-    f = "".join(f'<div class="feature"><h3>{t}</h3><p>{d}</p></div>' for t, d in items)
+    f = "".join(f'<div class="feature"><span class="num">0{n}</span><h3>{t}</h3><p>{d}</p></div>'
+                for n, (t, d) in enumerate(items, 1))
     return f'''<section class="section on-ink" aria-labelledby="offer-title">
   <div class="wrap">
-    <div class="section-head"><h2 id="offer-title">One artist, one client, no walk-ins.</h2>
-    <p class="lede">A calm, private room built for women, and for the people they bring along.</p></div>
-    <div class="features">{f}</div>
+    <div class="section-head reveal"><div><p class="eyebrow">{icon("spade")} Why The Asylum</p><h2 id="offer-title">We <em>offer</em></h2></div>
+    <p class="lede">One artist, one client, no walk-ins. A calm, private room built for women — and for the people they bring along.</p></div>
+    <div class="features reveal-stagger">{f}</div>
   </div>
 </section>'''
 
@@ -290,19 +271,19 @@ def quotes():
         ("Dawn Burge", "https://www.google.com/maps/contrib/106251713249954024641",
          "My daughter and I had matching birth month flowers tattooed by Alisha. The fine line was amazing and the tattoos turned out beautifully. So many compliments about the detail!"),
     ]
-    cards = "".join(f'''<figure class="quote"><blockquote><p>{t}</p></blockquote>
-      <figcaption>{stars()}<a href="{u}" target="_blank" rel="noopener">{n}</a>, on Google</figcaption></figure>''' for n, u, t in q)
-    return f'<div class="quotes">{cards}</div>'
+    cards = "".join(f'''<figure class="quote">{stars()}<blockquote><p>&ldquo;{t}&rdquo;</p></blockquote>
+      <figcaption><a href="{u}" target="_blank" rel="noopener">{n}</a><span>Google review</span></figcaption></figure>''' for n, u, t in q)
+    return f'<div class="quotes reveal-stagger">{cards}</div>'
 
 
-def faq(title, items):
+def faq(title, items, eyebrow="Questions"):
     """Q&A accordion that also becomes FAQPage structured data. items = [(question, answer_html), ...]"""
     d = "".join(f'<details{" open" if i == 0 else ""}><summary>{q}<span class="pm">{icon("plus")}</span></summary>'
                 f'<div class="answer"><p>{a}</p></div></details>' for i, (q, a) in enumerate(items))
     return f'''<section class="section" aria-labelledby="faq-title">
   <div class="wrap wrap--narrow">
-    <h2 id="faq-title">{title}</h2>
-    <div class="accordion" data-faq>{d}</div>
+    <div class="reveal"><p class="eyebrow">{icon("spade")} {eyebrow}</p><h2 id="faq-title">{title}</h2></div>
+    <div class="accordion reveal" data-faq>{d}</div>
   </div>
 </section>'''
 
@@ -312,7 +293,7 @@ def link(slug):
 
 
 HELPERS = dict(img=img, gallery=gallery, strip=strip, mosaic=mosaic, portfolio=portfolio, icon=icon,
-               cta=cta, faq=faq, stem=stem, offer=offer, quotes=quotes, stars=stars, link=link, INQUIRY=INQUIRY, EMAIL=EMAIL,
+               cta=cta, faq=faq, offer=offer, quotes=quotes, stars=stars, link=link, INQUIRY=INQUIRY, EMAIL=EMAIL,
                EMAIL_ALISHA=EMAIL_ALISHA, MAPS=MAPS, GIFT_CARD_URL=GIFT_CARD_URL, STUDIO=STUDIO,
                INSTAGRAM=INSTAGRAM, TIKTOK=TIKTOK, FACEBOOK=FACEBOOK)
 
@@ -552,30 +533,30 @@ def layout(page, body):
 <meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{og_img}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f2037f">
+<meta name="theme-color" content="#faf7f4">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;1,400&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Mrs+Saint+Delafield&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Nunito+Sans:ital,opsz,wght@0,6..12,400..800;1,6..12,400&display=swap">
 <link rel="stylesheet" href="/assets/css/site.css">
 <script>document.documentElement.classList.add("js")</script>
 {ld}
 </head>
-<body class="{"is-home" if slug == "" else ""}">
+<body>
 {SPRITE}
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/" aria-label="The Asylum — home"><img src="/assets/logo-black.png" alt="The Asylum" width="800" height="663"></a>
     <nav class="nav" aria-label="Main"><ul>{nav_html(active, slug)}</ul></nav>
-    <div class="header-cta"><a class="btn btn--pink" href="{INQUIRY}" target="_blank" rel="noopener">Inquire</a></div>
+    <div class="header-cta"><a class="btn btn--pink" href="{INQUIRY}" target="_blank" rel="noopener">Inquire {icon("arrow", "i--arrow")}</a></div>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu"><span class="label">Menu</span><span class="bars" aria-hidden="true"></span></button>
   </div>
 </header>
 <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
   {mobile_nav_html(slug)}
-  <a class="btn btn--pink" href="{INQUIRY}" target="_blank" rel="noopener">Start your inquiry</a>
+  <a class="btn btn--pink" href="{INQUIRY}" target="_blank" rel="noopener">Start your inquiry {icon("arrow", "i--arrow")}</a>
 </nav>
 <main id="main">
 {body}
@@ -616,7 +597,7 @@ def layout(page, body):
       </div>
     </div>
     <div class="footer-bottom">
-      <span>&copy; {year} The Asylum, Lakeville, Minnesota</span>
+      <span>&copy; {year} The Asylum &middot; Lakeville, Minnesota</span>
       <ul class="socials">
         <li><a href="{INSTAGRAM}" target="_blank" rel="noopener" aria-label="Instagram">{icon("instagram")}</a></li>
         <li><a href="{TIKTOK}" target="_blank" rel="noopener" aria-label="TikTok">{icon("tiktok")}</a></li>
@@ -625,7 +606,7 @@ def layout(page, body):
     </div>
   </div>
 </footer>
-<div class="sticky-cta"><a class="btn btn--pink" href="{INQUIRY}" target="_blank" rel="noopener">Start your inquiry</a></div>
+<div class="sticky-cta"><a class="btn btn--pink" href="{INQUIRY}" target="_blank" rel="noopener">Start your inquiry {icon("arrow", "i--arrow")}</a></div>
 <dialog class="lightbox" id="lightbox" aria-label="Image viewer">
   <span class="lb-count"></span>
   <figure><img alt=""><figcaption></figcaption></figure>

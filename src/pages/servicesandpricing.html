@@ -6,19 +6,20 @@ image: 0174d0-affb153d9a
 -->
 <section class="page-hero">
   <div class="wrap">
-    <div >
-      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">&#9824;</span>Pricing</nav>
-      <h1>Tattoo Pricing</h1>
+    <div class="reveal">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">&#9824;</span>Services &amp; Pricing</nav>
+      <p class="eyebrow">{{icon("pin")}} Lakeville, MN</p>
+      <h1>Tattoo <em>Pricing</em></h1>
       <p class="lede">Whether you are looking for a mini tattoo or a whole sleeve, with your bestie or your whole girl gang — we have options for you!</p>
-      <div class="btn-row"><a class="btn btn--pink" href="{{INQUIRY}}" target="_blank" rel="noopener">Start your inquiry</a><a class="btn btn--ghost" href="/booking-contact">Book now</a></div>
+      <div class="btn-row"><a class="btn btn--pink" href="{{INQUIRY}}" target="_blank" rel="noopener">Start your inquiry {{icon("arrow", "i--arrow")}}</a><a class="btn btn--ghost" href="/booking-contact">Book now</a></div>
     </div>
-    <div class="media">{{img("0174d0-affb153d9a", size="lg", eager=True)}}</div>
+    <div class="media reveal">{{img("0174d0-affb153d9a", size="lg", eager=True)}}</div>
   </div>
 </section>
 
 <section class="section section--paper2" aria-label="Price list">
   <div class="wrap">
-    <div class="price-groups">
+    <div class="price-groups reveal-stagger">
       <article class="price-group">
         <header><h2>Single Tattoos</h2><span class="tag">One piece</span></header>
         <ul class="price-list">
@@ -52,18 +53,18 @@ image: 0174d0-affb153d9a
         </ul>
       </article>
     </div>
-    <div class="callout" style="margin-top:32px">{{icon("info")}}<p><strong>*Pricing is subject to change if tattoo is more detailed.</strong> Prices generally don't change, but can if there is a major design, size or placement change, or an add-on. We do have a minimum regardless of size.</p></div>
+    <div class="callout reveal" style="margin-top:32px">{{icon("info")}}<p><strong>*Pricing is subject to change if tattoo is more detailed.</strong> Prices generally don't change, but can if there is a major design, size or placement change, or an add-on. We do have a minimum regardless of size.</p></div>
   </div>
 </section>
 
 <section class="section" aria-labelledby="pp-work">
   <div class="wrap">
-    <div class="section-head">
-      <div><h2 id="pp-work">Sizes, in real life</h2></div>
-      <a class="link-arrow" href="/portfolio">Full portfolio</a>
+    <div class="section-head reveal">
+      <div><p class="eyebrow">{{icon("spade")}} For reference</p><h2 id="pp-work">Sizes, <em>in real life</em></h2></div>
+      <a class="link-arrow" href="/portfolio">Full portfolio {{icon("arrow")}}</a>
     </div>
     {{strip(["0174d0-22cda00094", "0174d0-24e53f7d9a", "0174d0-dde57a121b", "0174d0-952a50d0db", "0174d0-46d0b0c3bc", "a67e75-8065a54690"])}}
   </div>
 </section>
 
-{{cta(title="Ready for a tattoo?")}}
+{{cta(title="Ready for a <em>tattoo?</em>")}}

@@ -6,9 +6,9 @@ image: 0174d0-37bc05fb3b
 -->
 <section class="page-hero page-hero--wide">
   <div class="wrap">
-    <div >
+    <div class="reveal">
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">&#9824;</span>Before You Book</nav>
-      <h1>Before You Book</h1>
+      <h1>Before You <em>Book</em></h1>
       <p class="lede">Nervous? Curious? Everything you need to know before your appointment — who we tattoo, how to prepare, our policies, and the questions people ask most.</p>
       <nav class="toc" aria-label="On this page">
         <a class="chip" href="#prepare">How to prepare</a>
@@ -17,13 +17,13 @@ image: 0174d0-37bc05fb3b
         <a class="chip" href="#questions">All FAQs</a>
       </nav>
     </div>
-    <div class="media">{{img("0174d0-37bc05fb3b", size="lg", eager=True, sizes="100vw")}}</div>
+    <div class="media reveal">{{img("0174d0-37bc05fb3b", size="lg", eager=True, sizes="100vw")}}</div>
   </div>
 </section>
 
 <section class="section section--tight" style="padding-top:0" aria-label="The essentials">
   <div class="wrap">
-    <dl class="facts">
+    <dl class="facts reveal-stagger">
       <div><dt>Women only</dt><dd>We only tattoo those who identify as women.</dd></div>
       <div><dt>By appointment</dt><dd>No walk-ins. Start with the <a href="{{INQUIRY}}" target="_blank" rel="noopener">inquiry form</a> and wait for a reply before booking.</dd></div>
       <div><dt>18+</dt><dd>Children under 18 are not allowed unless we have given consent beforehand.</dd></div>
@@ -36,12 +36,13 @@ image: 0174d0-37bc05fb3b
 
 <section class="section section--paper2" id="prepare" aria-labelledby="prepare-title">
   <div class="wrap grid-2">
-    <div >
-      <h2 id="prepare-title">How to prepare</h2>
+    <div class="reveal">
+      <p class="eyebrow">{{icon("calendar")}} The day of</p>
+      <h2 id="prepare-title">How to <em>prepare</em></h2>
       <p class="lede">A little prep makes the session easier and helps your fine line tattoo heal beautifully.</p>
-      <div class="btn-row"><a class="link-arrow" href="/pre-post-care">Aftercare instructions</a></div>
+      <div class="btn-row"><a class="link-arrow" href="/pre-post-care">Aftercare instructions {{icon("arrow")}}</a></div>
     </div>
-    <div class="panel">
+    <div class="panel reveal">
       <ul class="checklist">
         <li>{{icon("check")}}Hydrate.</li>
         <li>{{icon("check")}}Sleep well.</li>
@@ -58,11 +59,12 @@ image: 0174d0-37bc05fb3b
 
 <section class="section" id="health" aria-labelledby="health-title">
   <div class="wrap grid-2">
-    <div >
-      <h2 id="health-title">Who should check in first</h2>
+    <div class="reveal">
+      <p class="eyebrow">{{icon("heart")}} Health check</p>
+      <h2 id="health-title">Who should <em>check in first</em></h2>
       <p class="lede">Those who fall into any of these categories should reach out to see if a tattoo is right for them.</p>
     </div>
-    <div class="panel">
+    <div class="panel reveal">
       <ul class="checklist checklist--cols">
         <li>{{icon("info")}}Pregnant and/or breastfeeding</li>
         <li>{{icon("info")}}Autoimmune disorders, cancer, diabetes &amp; viral infections</li>
@@ -82,17 +84,17 @@ image: 0174d0-37bc05fb3b
 
 <section class="section section--paper2" id="deposits" aria-labelledby="deposits-title">
   <div class="wrap">
-    <div class="section-head">
-      <div><h2 id="deposits-title">Deposits &amp; cancellation</h2></div>
+    <div class="section-head reveal">
+      <div><p class="eyebrow">{{icon("spade")}} Policies</p><h2 id="deposits-title">Deposits &amp; <em>cancellation</em></h2></div>
       <p class="lede">The tattoo process can take hours; the deposit is used to reserve this time.</p>
     </div>
-    <div class="grid-3">
+    <div class="grid-3 reveal-stagger">
       <div class="panel panel--ink"><p class="eyebrow">{{icon("calendar")}} 72+ hours</p><h3>Reschedule once</h3><p>Deposits are NON-REFUNDABLE, but you can reschedule ONCE with at least 72 hours' notice.</p></div>
       <div class="panel"><p class="eyebrow">{{icon("clock")}} Under 24 hours</p><h3>50% of the service</h3><p class="muted">Canceling less than 24 hours before the appointment results in a charge of 50% of the service.</p></div>
       <div class="panel"><p class="eyebrow">{{icon("alert")}} No show</p><h3>100% of the service</h3><p class="muted">Clients who "NO SHOW" without notifying us are charged 100% of the service total.</p></div>
     </div>
     <div class="wrap--narrow" style="margin: clamp(32px, 5vw, 56px) auto 0">
-      <div class="accordion">
+      <div class="accordion reveal">
         <details>
           <summary>Rescheduling<span class="pm">{{icon("plus")}}</span></summary>
           <div class="answer">
@@ -121,15 +123,15 @@ image: 0174d0-37bc05fb3b
           <div class="answer"><p>Please confirm your appointment on Square. Clients are expected to treat artists and staff with respect and courtesy. Offensive behavior will not be tolerated.</p></div>
         </details>
       </div>
-      <div class="callout callout--ink" style="margin-top:32px">{{icon("info")}}<p>By booking an appointment, you consent to the fact that you have read and understood this information.</p></div>
+      <div class="callout callout--ink reveal" style="margin-top:32px">{{icon("info")}}<p>By booking an appointment, you consent to the fact that you have read and understood this information.</p></div>
     </div>
   </div>
 </section>
 
 <section class="section" id="questions" aria-labelledby="questions-title">
   <div class="wrap wrap--narrow">
-    <div ><h2 id="questions-title">Frequently asked questions</h2></div>
-    <div class="accordion" data-faq>
+    <div class="reveal"><p class="eyebrow">{{icon("spade")}} FAQs</p><h2 id="questions-title">Frequently asked <em>questions</em></h2></div>
+    <div class="accordion reveal" data-faq>
       <details open>
         <summary>Where is The Asylum located?<span class="pm">{{icon("plus")}}</span></summary>
         <div class="answer"><p>20779 Holyoke Ave, Suite 100, Lakeville, MN 55044, in downtown Lakeville about 20 miles south of Minneapolis and St. Paul. The entrance is on the back side of the building, off Howland Ave.</p></div>
@@ -144,7 +146,7 @@ image: 0174d0-37bc05fb3b
       </details>
       <details>
         <summary>How do I book a tattoo?<span class="pm">{{icon("plus")}}</span></summary>
-        <div class="answer"><p>Complete the tattoo inquiry form with as much detail as possible (size, placement, inspiration photos) and wait for a response from The Asylum before booking. A non-refundable deposit reserves your time.</p><p><a class="link-arrow" href="/booking-contact">How to book</a></p></div>
+        <div class="answer"><p>Complete the tattoo inquiry form with as much detail as possible (size, placement, inspiration photos) and wait for a response from The Asylum before booking. A non-refundable deposit reserves your time.</p><p><a class="link-arrow" href="/booking-contact">How to book {{icon("arrow")}}</a></p></div>
       </details>
       <details>
         <summary>Do you take walk-ins?<span class="pm">{{icon("plus")}}</span></summary>
@@ -152,15 +154,15 @@ image: 0174d0-37bc05fb3b
       </details>
       <details>
         <summary>How does the pricing work?<span class="pm">{{icon("plus")}}</span></summary>
-        <div class="answer"><p>Single tattoos start at $250 for a Midi-Tattoo under 2 inches; a Maxi-Tattoo is $375, and larger pieces run $500–$1,250. Group tattoos start at $250 per person. Prices generally don't change but can if there is a major design, size change, placement change or add-on. We do however have a minimum regardless of the size.</p><p><a class="link-arrow" href="/servicesandpricing">See all pricing</a></p></div>
+        <div class="answer"><p>Single tattoos start at $250 for a Midi-Tattoo under 2 inches; a Maxi-Tattoo is $375, and larger pieces run $500–$1,250. Group tattoos start at $250 per person. Prices generally don't change but can if there is a major design, size change, placement change or add-on. We do however have a minimum regardless of the size.</p><p><a class="link-arrow" href="/servicesandpricing">See all pricing {{icon("arrow")}}</a></p></div>
       </details>
       <details>
         <summary>What is your cancellation policy?<span class="pm">{{icon("plus")}}</span></summary>
-        <div class="answer"><p>All deposits are non-refundable, but you can reschedule once with at least 72 hours' notice. Canceling less than 24 hours before the appointment is charged 50% of the service, and no-shows are charged 100%.</p><p><a class="link-arrow" href="#deposits">Full policy</a></p></div>
+        <div class="answer"><p>All deposits are non-refundable, but you can reschedule once with at least 72 hours' notice. Canceling less than 24 hours before the appointment is charged 50% of the service, and no-shows are charged 100%.</p><p><a class="link-arrow" href="#deposits">Full policy {{icon("arrow")}}</a></p></div>
       </details>
       <details>
         <summary>Who is not a good candidate for a tattoo?<span class="pm">{{icon("plus")}}</span></summary>
-        <div class="answer"><p>If you are pregnant or breastfeeding, have an autoimmune or bleeding disorder, are prone to keloids, or have recently used Accutane, Botox, retinol or had chemical or laser treatments, reach out first to see if a tattoo is right for you.</p><p><a class="link-arrow" href="#health">Full health check</a></p></div>
+        <div class="answer"><p>If you are pregnant or breastfeeding, have an autoimmune or bleeding disorder, are prone to keloids, or have recently used Accutane, Botox, retinol or had chemical or laser treatments, reach out first to see if a tattoo is right for you.</p><p><a class="link-arrow" href="#health">Full health check {{icon("arrow")}}</a></p></div>
       </details>
       <details>
         <summary>How do you come up with the design?<span class="pm">{{icon("plus")}}</span></summary>
@@ -184,7 +186,7 @@ image: 0174d0-37bc05fb3b
       </details>
       <details>
         <summary>How long does it take to heal?<span class="pm">{{icon("plus")}}</span></summary>
-        <div class="answer"><p>2–4 weeks on the surface but can take up to 3–6 months to fully heal. Everyone is different.</p><p><a class="link-arrow" href="/pre-post-care">Aftercare</a></p></div>
+        <div class="answer"><p>2–4 weeks on the surface but can take up to 3–6 months to fully heal. Everyone is different.</p><p><a class="link-arrow" href="/pre-post-care">Aftercare {{icon("arrow")}}</a></p></div>
       </details>
       <details>
         <summary>Will I need a touch up?<span class="pm">{{icon("plus")}}</span></summary>
@@ -196,10 +198,10 @@ image: 0174d0-37bc05fb3b
       </details>
     </div>
 
-    <div class="panel panel--blush center" style="margin-top: clamp(48px, 6vw, 80px)">
-      <h2 style="font-size:var(--fs-h3)">Have more questions?</h2>
+    <div class="panel panel--blush reveal center" style="margin-top: clamp(48px, 6vw, 80px)">
+      <h2 style="font-size:var(--fs-h3)">Have more <em>questions?</em></h2>
       <p class="muted">Send us a note — or if you have a tattoo in mind, start with an inquiry.</p>
-      <div class="btn-row"><a class="btn" href="/booking-contact">Contact us</a></div>
+      <div class="btn-row"><a class="btn" href="/booking-contact">Contact us {{icon("arrow", "i--arrow")}}</a></div>
     </div>
   </div>
 </section>
