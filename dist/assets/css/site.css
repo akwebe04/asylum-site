@@ -73,13 +73,19 @@ button { font: inherit; color: inherit; }
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.04;
   letter-spacing: -0.01em;
   margin: 0 0 0.5em;
   text-wrap: balance;
-  font-optical-sizing: auto;
 }
+/* Bodoni Moda's display optical size has hairlines that vanish on screens.
+   Pin the sturdier text cut (opsz 28) everywhere the display face is used. */
+h1, h2, h3, h4, .hero .hero-title, .pull, .marquee__group span, .card__price,
+.price-item .price, .accordion summary, .facts dt, .mobile-menu li a, .hero-art .badge {
+  font-variation-settings: "opsz" 28;
+}
+.card__price, .price-item .price, .accordion summary, .facts dt, .mobile-menu li a { font-weight: 500; }
 h1 { font-size: var(--fs-h1); }
 h2 { font-size: var(--fs-h2); }
 h3 { font-size: var(--fs-h3); line-height: 1.12; }
@@ -258,7 +264,7 @@ h1 em, h2 em, h3 em { color: var(--pink-ink); }
   font-family: var(--font-body); font-size: var(--fs-sm); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
   line-height: 1.4; color: var(--pink-ink); margin: 0 0 14px;
 }
-.hero .hero-title { font-family: var(--font-display); font-weight: 500; text-wrap: balance; font-size: clamp(2.9rem, 1.6rem + 5vw, 6rem); line-height: 0.98; letter-spacing: -0.02em; margin: 0 0 0.4em; }
+.hero .hero-title { font-family: var(--font-display); font-weight: 600; text-wrap: balance; font-size: clamp(2.9rem, 1.6rem + 5vw, 6rem); line-height: 0.98; letter-spacing: -0.02em; margin: 0 0 0.4em; }
 .hero .hero-title em { color: var(--pink-ink); }
 
 /* quick-answer facts (AEO) */
