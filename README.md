@@ -52,14 +52,21 @@ Retired (301 redirects in `vercel.json`): `/about-5` → `/artist-alisha-perkins
 `/tattoo-cancellation-deposit-policy` → `/faqs#deposits`.
 **Each rule lives in one place** — link to `/faqs#deposits`, `#health` or `#prepare` instead of repeating it.
 
-## Design system
+## Design system — "the fine line"
 
-- **Colors:** hot pink `#F2037F` (signature — always with ink-black text), ink `#161215`,
-  paper `#FAF7F4`, blush `#F6DBE5`. Pink text on light backgrounds uses `#C4006F` for contrast.
-- **Type:** Bodoni Moda (display, echoes the Didone wordmark) + Nunito Sans (body).
-- **Motif:** the spade ♠, arched photo frames, italic pink accent words.
-- Accessible: 4.5:1 contrast, keyboard nav, focus rings, skip link, alt text on every image,
-  `prefers-reduced-motion` respected, 44px+ touch targets, no horizontal scroll at 375px.
+- **Colors:** Asylum pink `#F2037F` as full-bleed blocks (always with black text) · ink `#000` ·
+  skin `#FFF5F7` (the ground) · blush `#F9D7E3` · white mats `#FFF`. Pink text on light grounds
+  uses `#C4006F`.
+- **Type:** Bodoni Moda (display; the Didone of the wordmark) + Atkinson Hyperlegible Next (body;
+  built for low-vision readers, for an 18–70+ audience) + Mrs Saint Delafield (Alisha's signature only).
+- **Rhythm:** pink top (every page hero + header), skin body, black close (CTA + footer).
+- **Photos are framed prints** — white mat, thin black frame — like the studio's gallery wall.
+  The portfolio *is* the wall: framed prints on black. Package cards are museum wall labels.
+- **One motion moment:** on the homepage, a single-weight fine-line stem inks itself on load
+  (`stem()` in `build.py`, CSS `@keyframes ink`). No scroll animations anywhere else.
+  Reduced-motion users see the finished drawing.
+- **Deliberately avoided:** all-caps labels above headings, single-word italic accents, arrows on
+  buttons, decorative 01/02 numbering (numbers only on real sequences), shadowed card grids.
 
 ## Local SEO & AEO (answer engines)
 
