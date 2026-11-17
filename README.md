@@ -39,6 +39,35 @@ so existing links and Google rankings carry over. `dist/` also gets `sitemap.xml
 - Accessible: 4.5:1 contrast, keyboard nav, focus rings, skip link, alt text on every image,
   `prefers-reduced-motion` respected, 44px+ touch targets, no horizontal scroll at 375px.
 
+## Local SEO & AEO (answer engines)
+
+Built in automatically by `build.py`:
+
+- **Structured data on every page** (`@graph` JSON-LD): `TattooParlor` business (address, geo, map,
+  areas served, price range, every package with its price, inquiry `ReserveAction`, socials), `Person`
+  (Alisha), `WebSite`, `WebPage` + `BreadcrumbList`.
+- **FAQPage** — any `<div class="accordion" data-faq>` becomes FAQ markup. Use `{{faq("Title", [(q, a), ...])}}`
+  in a page. Live on FAQs (16 Qs) and the three service pages.
+- **Service** markup on service pages (`service: Name|low|high` in the page header).
+- **BlogPosting** on posts (`date:` and `section:` in the page header), author linked to Alisha's page.
+- Lakeville in every title/H1 that matters; descriptions ≤160 chars; geo meta tags.
+- `/llms.txt` — plain-language facts + prices for AI assistants. Keep it in sync with prices (it reads `PACKAGES`).
+- `/sitemap.xml` with images, `/blog-feed.xml` (same URL as the old Wix RSS), `robots.txt` that welcomes
+  Google, Bing and AI search crawlers (ChatGPT, Claude, Perplexity, Gemini).
+- Redirects for old Wix URLs (`/blog/categories/*`, `/about`, …) in `vercel.json`.
+
+**If prices change**, edit them in the page *and* in `PACKAGES` in `build.py`.
+
+### Off-site work that matters most for local rankings (not code)
+
+1. **Google Business Profile** — the listing is named "The Asylum Ink". Pick one name and use it everywhere
+   (site, GBP, Facebook, Instagram, directories). Primary category "Tattoo shop"; add services with prices,
+   studio photos, "By appointment only", and the website URL. Post monthly.
+2. **Reviews** — ask every client for a Google review (a QR code at checkout). Reply to each one.
+3. **Citations** — same name/address on Apple Maps, Bing Places, Yelp, Lakeville Chamber, Nextdoor.
+4. **Search Console & Bing Webmaster Tools** — submit `sitemap.xml` after launch.
+5. **Remove the `X-Robots-Tag: noindex` header** in `vercel.json` when this becomes the live site.
+
 ## Before launch — open items
 
 1. **Gift card checkout.** The Wix gift-card widget doesn't come with us. Set `GIFT_CARD_URL`

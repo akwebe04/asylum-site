@@ -276,12 +276,24 @@ def quotes():
     return f'<div class="quotes reveal-stagger">{cards}</div>'
 
 
+def faq(title, items, eyebrow="Questions"):
+    """Q&A accordion that also becomes FAQPage structured data. items = [(question, answer_html), ...]"""
+    d = "".join(f'<details{" open" if i == 0 else ""}><summary>{q}<span class="pm">{icon("plus")}</span></summary>'
+                f'<div class="answer"><p>{a}</p></div></details>' for i, (q, a) in enumerate(items))
+    return f'''<section class="section" aria-labelledby="faq-title">
+  <div class="wrap wrap--narrow">
+    <div class="reveal"><p class="eyebrow">{icon("spade")} {eyebrow}</p><h2 id="faq-title">{title}</h2></div>
+    <div class="accordion reveal" data-faq>{d}</div>
+  </div>
+</section>'''
+
+
 def link(slug):
     return "/" if slug in ("", "home") else "/" + slug
 
 
 HELPERS = dict(img=img, gallery=gallery, strip=strip, mosaic=mosaic, portfolio=portfolio, icon=icon,
-               cta=cta, offer=offer, quotes=quotes, stars=stars, link=link, INQUIRY=INQUIRY, EMAIL=EMAIL,
+               cta=cta, faq=faq, offer=offer, quotes=quotes, stars=stars, link=link, INQUIRY=INQUIRY, EMAIL=EMAIL,
                EMAIL_ALISHA=EMAIL_ALISHA, MAPS=MAPS, GIFT_CARD_URL=GIFT_CARD_URL, STUDIO=STUDIO,
                INSTAGRAM=INSTAGRAM, TIKTOK=TIKTOK, FACEBOOK=FACEBOOK)
 
@@ -362,30 +374,163 @@ def mobile_nav_html(slug):
     return "".join(out)
 
 
+# ---------------------------------------------------------------- structured data (SEO / AEO)
+BIZ_ID = SITE_URL + "/#business"
+ALISHA_ID = SITE_URL + "/artist-alisha-perkins#alisha"
+ADDRESS = {"@type": "PostalAddress", "streetAddress": "20779 Holyoke Ave, Suite 100",
+           "addressLocality": "Lakeville", "addressRegion": "MN", "postalCode": "55044", "addressCountry": "US"}
+AREA_SERVED = ["Lakeville", "Apple Valley", "Burnsville", "Farmington", "Prior Lake", "Eagan",
+               "Rosemount", "Savage", "Minneapolis", "Saint Paul"]
+PACKAGES = [  # name, description, price (USD), unit
+    ("Midi-Tattoo", "Less than 2 inches with light detailing", 250, None),
+    ("Maxi-Tattoo", "Less than 4 inches with moderate detailing", 375, None),
+    ("Bevy", "Up to 3 medium tattoos, roughly 2 inches each, minimal detailing", 400, None),
+    ("Sticker Sleeve", "As many sleeve tattoos as fit in 5 hours, typically 5–10 medium tattoos", 1250, None),
+    ("Baby Beast Tattoo", "Large piece, 6 inches with significant detailing", 500, None),
+    ("Mama Beast Tattoo", "Large piece, 8 inches with significant detailing", 750, None),
+    ("Big Beast Tattoo", "Large piece, 10 inches with significant detailing", 1000, None),
+    ("Full Day Tattoo", "Large piece, 12+ inches with significant detailing", 1250, None),
+    ("Ride or Die Posse", "One midi-tattoo shared by two people", 500, None),
+    ("Ride or Die Posse to the Max", "One maxi-tattoo shared by two people", 750, None),
+    ("Posse Package", "One midi-tattoo for 3–4 people", 250, "per person"),
+    ("Girl Gang 5+", "One midi-tattoo for 5 or more people", 250, "per person"),
+]
+
+
+def business():
+    return {
+        "@type": ["TattooParlor", "LocalBusiness"], "@id": BIZ_ID,
+        "name": "The Asylum", "alternateName": "The Asylum Ink",
+        "description": "Women-only, appointment-only fine line tattoo studio in downtown Lakeville, Minnesota, "
+                       "about 20 miles south of Minneapolis–Saint Paul. Black and grey fine line tattoos, "
+                       "group and matching tattoos, and sticker sleeves by artist Alisha Perkins.",
+        "slogan": "Fine Line Tattoos. Women Only. Safe Space. Elevated experience.",
+        "url": SITE_URL + "/", "email": EMAIL,
+        "logo": SITE_URL + "/assets/logo-black.png",
+        "image": [SITE_URL + "/assets/img/" + i + ".webp" for i in
+                  ("0174d0-affb153d9a", "a67e75-d2bdb3664b", "a67e75-831b2f451a", "0174d0-a378fcc8d0")],
+        "address": ADDRESS,
+        "geo": {"@type": "GeoCoordinates", "latitude": 44.648612, "longitude": -93.2431505},
+        "hasMap": MAPS,
+        "areaServed": [{"@type": "City", "name": c + ", MN"} for c in AREA_SERVED],
+        "priceRange": "$250–$1,250", "currenciesAccepted": "USD",
+        "founder": {"@id": ALISHA_ID}, "employee": {"@id": ALISHA_ID},
+        "knowsAbout": ["Fine line tattoos", "Black and grey tattoos", "Group tattoos", "Matching tattoos",
+                       "Sticker sleeve tattoos", "Birth flower tattoos", "Script tattoos"],
+        "audience": {"@type": "PeopleAudience", "suggestedGender": "female", "suggestedMinAge": 18},
+        "publicAccess": False,
+        "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": n, "value": True}
+                           for n in ("Appointment only", "Women-only studio", "Room for groups and a support person")],
+        "potentialAction": {"@type": "ReserveAction", "name": "Tattoo inquiry",
+                            "target": {"@type": "EntryPoint", "urlTemplate": INQUIRY}},
+        "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Tattoo packages", "itemListElement": [
+            {"@type": "Offer", "itemOffered": {"@type": "Service", "name": n, "description": d},
+             "priceSpecification": {"@type": "PriceSpecification", "price": p, "priceCurrency": "USD",
+                                    **({"unitText": u} if u else {})}} for n, d, p, u in PACKAGES]},
+        "sameAs": [INSTAGRAM, TIKTOK, FACEBOOK],
+    }
+
+
+def alisha():
+    return {"@type": "Person", "@id": ALISHA_ID, "name": "Alisha Perkins", "jobTitle": "Tattoo Artist and Owner",
+            "url": SITE_URL + "/artist-alisha-perkins", "image": SITE_URL + "/assets/img/0174d0-01452c3772.webp",
+            "worksFor": {"@id": BIZ_ID},
+            "knowsAbout": ["Fine line tattoos", "Mental health advocacy"],
+            "homeLocation": {"@type": "Place", "name": "Lakeville, Minnesota"}}
+
+
+def strip_tags(s):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
+
+
+def faq_schema(body):
+    """Any `.accordion[data-faq]` on the page becomes FAQPage markup."""
+    qa = []
+    for m in re.finditer(r"<div class=\"accordion[^\"]*\" data-faq>", body):
+        end = body.find("</section>", m.end())
+        block = body[m.end(): end if end != -1 else len(body)]
+        for d in re.findall(r"<details[^>]*>(.*?)</details>", block, re.S):
+            q = re.search(r"<summary>(.*?)<span class=\"pm\">", d, re.S)
+            a = re.search(r"<div class=\"answer\">(.*)</div>", d, re.S)
+            if q and a:
+                ans = re.sub(r'<p><a class="link-arrow".*?</p>', "", a.group(1), flags=re.S)
+                qa.append((strip_tags(q.group(1)), strip_tags(ans)))
+    return qa
+
+
+def breadcrumb_schema(body, canonical):
+    m = re.search(r'<nav class="breadcrumb"[^>]*>(.*?)</nav>', body, re.S)
+    if not m:
+        return None
+    parts = re.split(r'<span aria-hidden="true">.*?</span>', m.group(1))
+    items = []
+    for i, part in enumerate(parts, 1):
+        a = re.search(r'href="([^"]+)"[^>]*>(.*?)</a>', part)
+        name = strip_tags(a.group(2) if a else part)
+        url = (SITE_URL + (a.group(1) if a.group(1) != "/" else "/")) if a else (canonical if i == len(parts) else None)
+        if url:  # Google requires a URL on every crumb; skip label-only groupings like "Services"
+            items.append({"@type": "ListItem", "position": len(items) + 1, "name": name, "item": url})
+    return {"@type": "BreadcrumbList", "itemListElement": items}
+
+
+def structured_data(page, body, canonical, og_img):
+    slug = page["slug"]
+    graph = [business(), alisha(),
+             {"@type": "WebSite", "@id": SITE_URL + "/#website", "url": SITE_URL + "/", "name": "The Asylum",
+              "publisher": {"@id": BIZ_ID}, "inLanguage": "en-US"}]
+    webpage = {"@type": "AboutPage" if slug in ("artist-alisha-perkins", "the-asylum-tattoo-studio-lakeville-mn", "about-5")
+               else "ContactPage" if slug == "booking-contact" else "WebPage",
+               "@id": canonical + "#webpage", "url": canonical, "name": page["title"], "description": page["description"],
+               "isPartOf": {"@id": SITE_URL + "/#website"}, "about": {"@id": BIZ_ID},
+               "primaryImageOfPage": og_img, "inLanguage": "en-US"}
+    bc = breadcrumb_schema(body, canonical)
+    if bc:
+        webpage["breadcrumb"] = bc
+    graph.append(webpage)
+    qa = faq_schema(body)
+    if qa:
+        graph.append({"@type": "FAQPage", "@id": canonical + "#faq", "isPartOf": {"@id": canonical + "#webpage"},
+                      "mainEntity": [{"@type": "Question", "name": q,
+                                      "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]})
+    if page.get("service"):
+        name, low, high = (page["service"].split("|") + ["", ""])[:3]
+        graph.append({"@type": "Service", "@id": canonical + "#service", "name": name, "serviceType": "Tattooing",
+                      "description": page["description"], "provider": {"@id": BIZ_ID},
+                      "areaServed": [{"@type": "City", "name": c + ", MN"} for c in AREA_SERVED],
+                      "url": canonical, "image": og_img,
+                      "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": low, "highPrice": high or low,
+                                 "url": SITE_URL + "/servicesandpricing"}})
+    if slug.startswith("post/"):
+        graph.append({"@type": "BlogPosting", "@id": canonical + "#article", "headline": page["title"],
+                      "description": page["description"], "image": og_img, "datePublished": page.get("date"),
+                      "dateModified": page.get("date"), "author": {"@id": ALISHA_ID}, "publisher": {"@id": BIZ_ID},
+                      "mainEntityOfPage": {"@id": canonical + "#webpage"}, "inLanguage": "en-US",
+                      "articleSection": page.get("section", "Tattoos")})
+    return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph},
+                                                                ensure_ascii=False) + "</script>"
+
+
 def layout(page, body):
     slug, title, desc, active = page["slug"], page["title"], page["description"], page.get("nav", "")
-    canonical = SITE_URL + ("" if slug == "" else "/" + slug)
+    canonical = SITE_URL + ("/" if slug == "" else "/" + slug)
     og_img = SITE_URL + "/assets/img/" + page.get("image", "0174d0-affb153d9a") + ".webp"
-    ld = ""
-    if slug == "":
-        ld = '<script type="application/ld+json">' + json.dumps({
-            "@context": "https://schema.org", "@type": "TattooParlor", "name": "The Asylum",
-            "description": "Fine line tattoo studio for women in Lakeville, MN. By appointment only.",
-            "url": SITE_URL, "email": EMAIL, "image": og_img, "priceRange": "$250–$1,250",
-            "address": {"@type": "PostalAddress", "streetAddress": "20779 Holyoke Ave, Suite 100",
-                        "addressLocality": "Lakeville", "addressRegion": "MN", "postalCode": "55044", "addressCountry": "US"},
-            "geo": {"@type": "GeoCoordinates", "latitude": 44.648612, "longitude": -93.2431505},
-            "sameAs": [INSTAGRAM, TIKTOK, FACEBOOK]}) + "</script>"
+    ld = structured_data(page, body, canonical, og_img)
     year = datetime.date.today().year
     return f'''<!doctype html>
-<html lang="en">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{canonical}">
-<meta property="og:type" content="website">
+<link rel="alternate" type="application/rss+xml" title="The Asylum blog" href="/blog-feed.xml">
+<meta name="geo.region" content="US-MN">
+<meta name="geo.placename" content="Lakeville, Minnesota">
+<meta name="geo.position" content="44.648612;-93.2431505">
+<meta name="ICBM" content="44.648612, -93.2431505">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="{"article" if slug.startswith("post/") else "website"}">
 <meta property="og:site_name" content="The Asylum">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
@@ -496,7 +641,7 @@ def main():
     shutil.copytree(os.path.join(SRC, "assets"), os.path.join(DIST, "assets"),
                     ignore=shutil.ignore_patterns("dims.txt"))
     pages_dir = os.path.join(SRC, "pages")
-    urls = []
+    urls, built = [], []
     for dirpath, _, files in os.walk(pages_dir):
         for fn in sorted(files):
             if not fn.endswith(".html"):
@@ -513,16 +658,88 @@ def main():
                     meta[k.strip()] = v.strip()
                 raw = raw[m.end():]
             page = {"slug": slug, **meta}
-            out_html = layout(page, render(raw))
+            body = render(raw)
+            out_html = layout(page, body)
             out_dir = os.path.join(DIST, slug) if slug else DIST
             os.makedirs(out_dir, exist_ok=True)
             open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(out_html)
-            urls.append(SITE_URL + ("/" + slug if slug else ""))
-    sm = "".join(f"<url><loc>{u}</loc></url>" for u in sorted(urls))
-    open(os.path.join(DIST, "sitemap.xml"), "w", encoding="utf-8").write(
-        f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
-    open(os.path.join(DIST, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
+            urls.append(SITE_URL + ("/" + slug if slug else "/"))
+            built.append((page, body))
+    write_extras(built)
     print(f"Built {len(urls)} pages -> {DIST}")
+
+
+def write_extras(built):
+    today = datetime.date.today().isoformat()
+    # sitemap with images (helps Google Images + local pack photos)
+    rows = []
+    for page, body in sorted(built, key=lambda pb: pb[0]["slug"]):
+        loc = SITE_URL + ("/" + page["slug"] if page["slug"] else "/")
+        imgs = list(dict.fromkeys(re.findall(r'src="/assets/img/(?:sm/)?([^"]+?)\.webp"', body)))[:30]
+        im = "".join(f"<image:image><image:loc>{SITE_URL}/assets/img/{i}.webp</image:loc></image:image>" for i in imgs)
+        rows.append(f"<url><loc>{loc}</loc><lastmod>{page.get('date', today)}</lastmod>{im}</url>")
+    open(os.path.join(DIST, "sitemap.xml"), "w", encoding="utf-8").write(
+        '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' + "".join(rows) + "</urlset>")
+
+    # robots: everyone welcome, AI answer engines named explicitly
+    bots = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "GPTBot", "ClaudeBot", "Claude-SearchBot",
+            "PerplexityBot", "Google-Extended", "Applebot-Extended"]
+    open(os.path.join(DIST, "robots.txt"), "w").write(
+        "".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
+
+    # RSS at the same URL the Wix blog used
+    posts = sorted([p for p, _ in built if p["slug"].startswith("post/")], key=lambda p: p.get("date", ""), reverse=True)
+    items = "".join(
+        f"<item><title>{esc(p['title'])}</title><link>{SITE_URL}/{p['slug']}</link><guid>{SITE_URL}/{p['slug']}</guid>"
+        f"<pubDate>{datetime.datetime.strptime(p['date'], '%Y-%m-%d').strftime('%a, %d %b %Y 12:00:00 +0000')}</pubDate>"
+        f"<description>{esc(p['description'])}</description></item>" for p in posts)
+    open(os.path.join(DIST, "blog-feed.xml"), "w", encoding="utf-8").write(
+        f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>The Asylum blog</title>'
+        f"<link>{SITE_URL}/blog</link><description>Tips, tricks and inspiration for your next tattoo.</description>"
+        f"<language>en-us</language>{items}</channel></rss>")
+
+    # llms.txt — a plain-language summary for AI assistants
+    pages = {p["slug"]: p for p, _ in built}
+    def ln(slug, label=None):
+        p = pages[slug]
+        return f"- [{label or p['title']}]({SITE_URL}/{slug}): {p['description']}"
+    pk = "\n".join(f"- {n}: {d} — ${p:,}{' ' + u if u else ''}" for n, d, p, u in PACKAGES)
+    open(os.path.join(DIST, "llms.txt"), "w", encoding="utf-8").write(f"""# The Asylum
+
+> Women-only, appointment-only fine line tattoo studio in downtown Lakeville, Minnesota (Twin Cities south metro, about 20 miles south of Minneapolis–Saint Paul). Owner and artist: Alisha Perkins.
+
+## Key facts
+- Address: 20779 Holyoke Ave, Suite 100, Lakeville, MN 55044. Entrance at the back of the building, off Howland Ave.
+- Email: {EMAIL}. No public phone number.
+- Hours: by appointment only. No walk-ins.
+- Who: tattoos only those who identify as women. 18+ unless consent is given beforehand.
+- Style: fine line, black and greyscale; very small amounts of color.
+- Placements not offered: ribs, feet, stomach, sternum, neck, fingers (hands are fine).
+- How to book: submit the tattoo inquiry form ({INQUIRY}), wait for a reply, then book and pay a non-refundable deposit. One reschedule allowed with 72+ hours' notice; under 24 hours is charged 50%; no-shows 100%.
+- Design: Alisha creates the design before the appointment and reviews it with the client before starting.
+- Groups: matching tattoos for pairs and groups of 5+; the studio has room for groups and a support person.
+- Gift cards available.
+
+## Prices (USD, minimal detail; more detail can change the price; minimum applies)
+{pk}
+
+## Pages
+{ln("servicesandpricing")}
+{ln("fine-line-tattoos-mn")}
+{ln("group-tattoos-mn")}
+{ln("sticker-sleeve-tattoos-mn")}
+{ln("faqs")}
+{ln("booking-contact")}
+{ln("pre-post-care")}
+{ln("tattoo-cancellation-deposit-policy")}
+{ln("artist-alisha-perkins")}
+{ln("the-asylum-tattoo-studio-lakeville-mn")}
+{ln("portfolio")}
+{ln("gift-cards")}
+
+## Articles
+""" + "\n".join(ln(p["slug"]) for p in posts) + "\n")
 
 
 if __name__ == "__main__":

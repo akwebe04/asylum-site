@@ -5,6 +5,13 @@
   "installCommand": "",
   "outputDirectory": "dist",
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/blog/categories/:slug*", "destination": "/blog", "permanent": true },
+    { "source": "/blog/page/:n*", "destination": "/blog", "permanent": true },
+    { "source": "/about", "destination": "/artist-alisha-perkins", "permanent": true },
+    { "source": "/tattoo-studio-lakeville-mn", "destination": "/the-asylum-tattoo-studio-lakeville-mn", "permanent": true },
+    { "source": "/post/10-best-minnesota-tattoos-for-women", "destination": "/fine-line-tattoos-mn", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",
