@@ -5,10 +5,8 @@ nav: home
 -->
 <section class="hero hero--video" aria-labelledby="hero-title">
   <div class="hero-video" data-hero-video>
-    <video muted loop playsinline preload="metadata" poster="/assets/video/hero-poster.webp" aria-hidden="true" tabindex="-1">
-      <source src="/assets/video/hero-854.mp4" type="video/mp4" media="(max-width: 860px)">
-      <source src="/assets/video/hero-1280.mp4" type="video/mp4">
-    </video>
+    <!-- desktop only: site.js fills in poster + src above 860px, so phones never download the video -->
+    <video muted loop playsinline preload="none" data-poster="/assets/video/hero-poster.webp" data-src="/assets/video/hero-1280.mp4" aria-hidden="true" tabindex="-1"></video>
     <button class="hero-video__toggle" type="button" aria-label="Pause background video" aria-pressed="false">
       <svg class="i" aria-hidden="true" focusable="false"><use href="#i-pause"/></svg>
     </button>
@@ -25,6 +23,12 @@ nav: home
         <a class="btn btn--pink" href="{{INQUIRY}}" target="_blank" rel="noopener">Start your inquiry {{icon("arrow", "i--arrow")}}</a>
         <a class="btn btn--ghost" href="/portfolio">See the work</a>
       </div>
+    </div>
+    <!-- phones: the photo collage instead of the video -->
+    <div class="hero-art">
+      <div class="main"><picture><source media="(min-width: 861px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">{{img("0174d0-affb153d9a", size="lg", sizes="90vw")}}</picture></div>
+      <div class="inset"><picture><source media="(min-width: 861px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">{{img("0174d0-ba54ab1429", sizes="40vw")}}</picture></div>
+      <div class="badge" aria-hidden="true"><span>{{icon("spade")}}By appointment only</span></div>
     </div>
   </div>
 </section>

@@ -74,8 +74,20 @@
   /* homepage hero video: muted loop, pausable, no autoplay for reduced motion,
      paused while off screen to save battery */
   var hv = document.querySelector("[data-hero-video]");
-  if (hv) {
+  var desktopMq = window.matchMedia("(min-width: 861px)");
+  if (hv && !desktopMq.matches) {
+    // phones show the photo hero; start the video only if the window grows to desktop size
+    var onGrow = function (m) { if (m.matches) { desktopMq.removeEventListener("change", onGrow); initHeroVideo(); } };
+    desktopMq.addEventListener("change", onGrow);
+  } else if (hv) {
+    initHeroVideo();
+  }
+  function initHeroVideo() {
     var video = hv.querySelector("video");
+    video.poster = video.dataset.poster;
+    video.src = video.dataset.src;
+    video.preload = "auto";
+    desktopMq.addEventListener("change", function (m) { if (!m.matches && !video.paused) video.pause(); });
     var toggle = hv.querySelector(".hero-video__toggle");
     var useEl = toggle.querySelector("use");
     var userPaused = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||

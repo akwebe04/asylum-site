@@ -542,7 +542,7 @@ def layout(page, body):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Nunito+Sans:ital,opsz,wght@0,6..12,400..800;1,6..12,400&display=swap">
 <link rel="stylesheet" href="/assets/css/site.css">
-{'<link rel="preload" as="image" href="/assets/video/hero-poster.webp" fetchpriority="high">' if slug == "" else ""}
+{'<link rel="preload" as="image" href="/assets/video/hero-poster.webp" media="(min-width: 861px)" fetchpriority="high">' if slug == "" else ""}
 <script>document.documentElement.classList.add("js")</script>
 {ld}
 </head>
