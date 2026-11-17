@@ -23,6 +23,7 @@ nav: home
         <a class="btn btn--pink" href="{{INQUIRY}}" target="_blank" rel="noopener">Start your inquiry {{icon("arrow", "i--arrow")}}</a>
         <a class="btn btn--ghost" href="/portfolio">See the work</a>
       </div>
+      {{google_badge("g-badge--hero")}}
     </div>
     <!-- phones: the photo collage instead of the video -->
     <div class="hero-art">
@@ -126,13 +127,19 @@ nav: home
   </div>
 </section>
 
-<section class="section section--blush" aria-labelledby="reviews-title">
+<section class="section section--blush" id="reviews" aria-labelledby="reviews-title">
   <div class="wrap">
     <div class="section-head reveal">
-      <div><p class="eyebrow">{{icon("spade")}} Kind words</p><h2 id="reviews-title">Safe, calm, <em>welcoming</em></h2></div>
+      <div><p class="eyebrow">{{icon("spade")}} Google reviews</p><h2 id="reviews-title">Safe, calm, <em>welcoming</em></h2></div>
       <p class="lede">In their words, not mine.</p>
     </div>
-    {{quotes()}}
+    <div class="reviews-layout">
+      {{reviews_summary()}}
+      <div>
+        {{quotes()}}
+        <button class="btn btn--ghost reviews-more" type="button" data-reviews-more aria-expanded="false">Show more reviews</button>
+      </div>
+    </div>
   </div>
 </section>
 

@@ -262,18 +262,49 @@ def offer():
 </section>'''
 
 
-def quotes():
-    q = [
-        ("Abby Mandell", "https://www.google.com/maps/contrib/102809397781465365249",
-         "Alisha made my tattoo experience exactly what I wanted: safe, calm, welcoming, and fun! Her space is beautifully curated, she made me feel super comfortable, and I am exceptionally happy with the results."),
-        ("Madeline Bowie", "https://www.google.com/maps/contrib/114042013119883530794",
-         "Great experience getting my tattoo at The Asylum! Alisha spent a lot of time adjusting the design and placement of my tattoo so I could get exactly what I wanted. The atmosphere of the space was very relaxing and comfortable. I will be back again!"),
-        ("Dawn Burge", "https://www.google.com/maps/contrib/106251713249954024641",
-         "My daughter and I had matching birth month flowers tattooed by Alisha. The fine line was amazing and the tattoos turned out beautifully. So many compliments about the detail!"),
-    ]
-    cards = "".join(f'''<figure class="quote">{stars()}<blockquote><p>&ldquo;{t}&rdquo;</p></blockquote>
-      <figcaption><a href="{u}" target="_blank" rel="noopener">{n}</a><span>Google review</span></figcaption></figure>''' for n, u, t in q)
-    return f'<div class="quotes reveal-stagger">{cards}</div>'
+# Google reviews, copied word for word from the Google Business Profile (dashes swapped for
+# commas, dates left off so nothing goes stale). Re-check the rating and count now and then.
+GOOGLE_RATING = "5.0"
+GOOGLE_REVIEW_COUNT = 233          # checked 2026-11-17
+GOOGLE_REVIEWS_URL = "https://www.google.com/maps?cid=11633183753718156405"
+GOOGLE_THEMES = ["Comfortable atmosphere", "Comfortable space", "Fine line tattoos"]
+REVIEWS = [  # (name, review text)
+    ("Leah Buss", "After a frightening experience at my previous studio, I was nervous going in but Alisha immediately made me feel safe, comfortable, and respected. Her women-only studio is calm, clean, and truly empowering. I love my tattoos and couldn’t recommend Alisha more. I can’t wait to schedule, again!"),
+    ("Polly Wiebke", "I got my first tattoo ever here, to celebrate my sixties. The owner is super friendly and helpful. The studio is very clean, comfortable and cozy. Alisha answered my questions and made me feel at ease. I highly recommend this tattoo studio!"),
+    ("Corlie Weber", "Highly, highly recommend! From start to finish, this was by far the best tattoo experience I have ever had. Alisha is incredible, her aesthetic, vision, and talent are amazing, and the studio space is comfortable, pristine, and welcoming. So happy with this decision!!"),
+    ("Melissa Rousu", "Can I leave a 10 star review?? Asylum Ink is my go to shop as a female. It is an environment where I feel safe bringing my daughter, laughing, opening up, and supporting an amazing female artist! If you are looking for a shop that is vibrant, safe, supportive and inclusive. This is it!! I knew when my daughter turned 18 and was getting her first tattoo, Alisha at Asylum was the only one I would trust!"),
+    ("Maria Flynn", "After a previous poor experience at a super macho tattoo shop, The Asylum was a breath of fresh air!! Alisha had designs that were exactly what I wanted and took the time to make sure everything was placed just as I wanted. Not only did it look amazing after, she sent me home with an aftercare kit that had everything I need to make sure my tattoo's healed well and looked great after. 10/10 recommend!!"),
+    ("Lisa Yetzer", "My sisters and I wanted to get our first tattoo together and decided to go to Asylum since it is a women owned business. The tattoo artist, Alisha, was amazing. We weren’t sure what we wanted to do and Alisha designed something perfect. We decided to select a Y for our last maiden name that my mom had hand written with a heart that my dad drew. We love our tattoos!"),
+    ("Kira Clancy", "Alisha has done 4 of my tattoos, and they are always fantastic. She's quick yet still thorough with incredible attention to detail on every piece of the tattoo, from stenciling to needling, I always leave happy. She is very personable and I will continue getting tattoos from her for many years to come!"),
+    ("Dawn Burge", "My daughter and I had matching birth month flowers tattooed by Alisha. The fine line was amazing and the tattoos turned out beautifully. So many compliments about the detail!"),
+    ("Abby Mandell", "Alisha made my tattoo experience exactly what I wanted: safe, calm, welcoming, and fun! Her space is beautifully curated, she made me feel super comfortable, and I am exceptionally happy with the results. It's beautifully designed, delicate, and has all the little intricacies I communicated with her prior to my appointment. I plan to go back to her for my future tattoos!"),
+]
+
+
+def google_badge(cls=""):
+    """Small 5-star line ('5.0 from 233 Google reviews') linking to the homepage reviews."""
+    return (f'<a class="g-badge {cls}" href="/#reviews">'
+            f'<span class="g-badge__stars" aria-hidden="true">{icon("star") * 5}</span>'
+            f'<span><strong>{GOOGLE_RATING}</strong> from {GOOGLE_REVIEW_COUNT} Google reviews</span></a>')
+
+
+def quotes(limit=None):
+    items = REVIEWS[:limit] if limit else REVIEWS
+    cards = "".join(f'''<figure class="quote">{stars()}<blockquote><p>&ldquo;{esc(t)}&rdquo;</p></blockquote>
+      <figcaption>{esc(n)}<span>Google review</span></figcaption></figure>''' for n, t in items)
+    return f'<div class="quotes quotes--wall" data-reviews>{cards}</div>'
+
+
+def reviews_summary():
+    themes = "".join(f"<li>{t}</li>" for t in GOOGLE_THEMES)
+    return f'''<div class="rating-card">
+  <p class="rating-card__score">{GOOGLE_RATING}</p>
+  <div class="rating-card__stars" aria-hidden="true">{icon("star") * 5}</div>
+  <p class="rating-card__count">Average from <strong>{GOOGLE_REVIEW_COUNT} Google reviews</strong></p>
+  <p class="rating-card__label">What clients mention most</p>
+  <ul class="rating-card__themes">{themes}</ul>
+  <a class="btn" href="{GOOGLE_REVIEWS_URL}" target="_blank" rel="noopener" aria-label="See all {GOOGLE_REVIEW_COUNT} reviews on Google">See all {GOOGLE_REVIEW_COUNT} reviews {icon("arrow", "i--arrow")}</a>
+</div>'''
 
 
 def faq(title, items, eyebrow="Questions"):
@@ -293,7 +324,7 @@ def link(slug):
 
 
 HELPERS = dict(img=img, gallery=gallery, strip=strip, mosaic=mosaic, portfolio=portfolio, icon=icon,
-               cta=cta, faq=faq, offer=offer, quotes=quotes, stars=stars, link=link, INQUIRY=INQUIRY, EMAIL=EMAIL,
+               cta=cta, faq=faq, google_badge=google_badge, reviews_summary=reviews_summary, offer=offer, quotes=quotes, stars=stars, link=link, INQUIRY=INQUIRY, EMAIL=EMAIL,
                EMAIL_ALISHA=EMAIL_ALISHA, MAPS=MAPS, GIFT_CARD_URL=GIFT_CARD_URL, STUDIO=STUDIO,
                INSTAGRAM=INSTAGRAM, TIKTOK=TIKTOK, FACEBOOK=FACEBOOK)
 
@@ -570,6 +601,7 @@ def layout(page, body):
       <div class="footer-brand">
         <img src="/assets/logo-light.png" alt="The Asylum" width="800" height="663" loading="lazy">
         <p>Fine line tattoos for women. A safe space and an elevated experience, by appointment only.</p>
+        {google_badge("g-badge--footer")}
       </div>
       <div>
         <h2>Location</h2>

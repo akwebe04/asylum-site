@@ -129,6 +129,19 @@
     render();
   }
 
+  /* reviews: on phones show 4, then "Show more reviews" reveals the rest */
+  var moreBtn = document.querySelector("[data-reviews-more]");
+  var reviewWall = document.querySelector("[data-reviews]");
+  if (moreBtn && reviewWall) {
+    moreBtn.addEventListener("click", function () {
+      var open = !reviewWall.classList.contains("is-expanded");
+      reviewWall.classList.toggle("is-expanded", open);
+      moreBtn.setAttribute("aria-expanded", String(open));
+      moreBtn.textContent = open ? "Show fewer reviews" : "Show more reviews";
+      if (!open) reviewWall.scrollIntoView({ block: "start" });
+    });
+  }
+
   /* lightbox */
   var lb = document.getElementById("lightbox");
   if (lb && typeof lb.showModal === "function") {

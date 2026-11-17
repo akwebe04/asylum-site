@@ -61,6 +61,14 @@ Retired (301 redirects in `vercel.json`): `/about-5` → `/artist-alisha-perkins
 - Accessible: 4.5:1 contrast, keyboard nav, focus rings, skip link, alt text on every image,
   `prefers-reduced-motion` respected, 44px+ touch targets, no horizontal scroll at 375px.
 
+## Google reviews
+
+The rating, review count and the reviews shown on the homepage live in `build.py`
+(`GOOGLE_RATING`, `GOOGLE_REVIEW_COUNT`, `REVIEWS`). They were copied from the Google
+Business Profile on 2026-11-17 (5.0 average, 233 reviews). Update the count every month or two,
+and swap in new favorite reviews word for word. The "See all reviews" button links to the live
+Google listing, so the full set is always one click away.
+
 ## Local SEO & AEO (answer engines)
 
 Built in automatically by `build.py`:
