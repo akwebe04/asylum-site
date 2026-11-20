@@ -252,28 +252,6 @@ def cta(title="Ready for some <em>ink therapy?</em>", text="Fill out an inquiry 
 </section>'''
 
 
-INSTAGRAM_HANDLE = "@theasylumink"
-INSTAGRAM_TEASERS = ["0174d0-62a5196bcf", "a67e75-fa3ed75168", "0174d0-c77b0fef0b", "0174d0-a5748df640"]
-
-
-def instagram_callout():
-    """Banner sending visitors to Instagram for the newest work."""
-    tiles = "".join(
-        f'<a class="ig-tile" href="{INSTAGRAM}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">'
-        f'{img(i, alt="", sizes="(max-width: 860px) 25vw, 160px")}</a>' for i in INSTAGRAM_TEASERS)
-    return f'''<section class="section section--tight ig-callout" aria-labelledby="ig-title">
-  <div class="wrap ig-callout__inner">
-    <div class="ig-callout__copy">
-      <p class="eyebrow">{icon("instagram")} {INSTAGRAM_HANDLE}</p>
-      <h2 id="ig-title">There's a lot more <em>on Instagram</em></h2>
-      <p class="lede">Our newest tattoos, flash events and studio days go up on Instagram first. Follow along for the latest work.</p>
-      <div class="btn-row"><a class="btn btn--pink" href="{INSTAGRAM}" target="_blank" rel="noopener">Follow {INSTAGRAM_HANDLE} {icon("arrow", "i--arrow")}</a></div>
-    </div>
-    <div class="ig-callout__tiles">{tiles}</div>
-  </div>
-</section>'''
-
-
 def offer():
     """The 'We Offer' block shared by the service pages."""
     items = [
@@ -355,7 +333,7 @@ def link(slug):
 
 
 HELPERS = dict(img=img, gallery=gallery, strip=strip, mosaic=mosaic, portfolio=portfolio, icon=icon,
-               cta=cta, faq=faq, google_badge=google_badge, reviews_summary=reviews_summary, instagram_callout=instagram_callout, offer=offer, quotes=quotes, stars=stars, link=link, INQUIRY=INQUIRY, EMAIL=EMAIL,
+               cta=cta, faq=faq, google_badge=google_badge, reviews_summary=reviews_summary, offer=offer, quotes=quotes, stars=stars, link=link, INQUIRY=INQUIRY, EMAIL=EMAIL,
                EMAIL_ALISHA=EMAIL_ALISHA, MAPS=MAPS, GIFT_CARD_URL=GIFT_CARD_URL, STUDIO=STUDIO,
                INSTAGRAM=INSTAGRAM, TIKTOK=TIKTOK, FACEBOOK=FACEBOOK)
 
