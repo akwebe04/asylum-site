@@ -34,7 +34,7 @@ INQUIRY = "https://form.jotform.com/260115672320143"
 EMAIL = "asylum@theasylumink.com"
 EMAIL_ALISHA = "alisha@theasylumink.com"
 MAPS = "https://maps.app.goo.gl/6CHLncUdtVCETg2j7"
-INSTAGRAM = "https://www.instagram.com/the.asylum.ink/"
+INSTAGRAM = "https://www.instagram.com/theasylumink/"
 TIKTOK = "https://www.tiktok.com/@theasylumink"
 FACEBOOK = "https://www.facebook.com/theasyluminkmn"
 # Gift cards were sold through a Wix widget. Point this at the new checkout
@@ -252,7 +252,7 @@ def cta(title="Ready for some <em>ink therapy?</em>", text="Fill out an inquiry 
 </section>'''
 
 
-INSTAGRAM_HANDLE = "@the.asylum.ink"
+INSTAGRAM_HANDLE = "@theasylumink"
 INSTAGRAM_TEASERS = ["0174d0-62a5196bcf", "a67e75-fa3ed75168", "0174d0-c77b0fef0b", "0174d0-a5748df640"]
 
 
