@@ -98,21 +98,32 @@ Built in automatically by `build.py`:
 4. **Search Console & Bing Webmaster Tools** — submit `sitemap.xml` after launch.
 5. **Remove the `X-Robots-Tag: noindex` header** in `vercel.json` when this becomes the live site.
 
-## Going live (Wix → Vercel, domain at GoDaddy)
+## Going live
 
-Current setup: domain **theasylumink.com** and **email** at GoDaddy, website on **Wix**,
-client tools and **gift cards** on **Square**. Only the website moves; email and Square stay put.
+What the domain's public DNS showed on 2026-11-20:
+- Registered at **GoDaddy**, but nameservers are **Wix** (`ns14/ns15.wixdns.net`), so DNS records are edited in Wix.
+- Website: Wix (`@` A records 185.230.63.x, `www` CNAME to `*.wixdns.net`).
+- **Email: Google** (MX `aspmx.l.google.com` + alt1–alt4, SPF `include:_spf.google.com`),
+  plus a `google-site-verification` TXT and `_dmarc` CNAME to `wixemails.com`.
 
-1. **Add the domain in Vercel**: Project `asylum-site` → Settings → Domains → add
-   `theasylumink.com` and `www.theasylumink.com`. Vercel shows the exact DNS records to use.
-2. **Update DNS at GoDaddy** (Domain → DNS): replace the Wix website records with the ones Vercel
-   gives you (typically an `A` record for `@` and a `CNAME` for `www`).
-   **Do not touch the MX, TXT/SPF or other email records**, or GoDaddy email will stop working.
-3. **Remove the `X-Robots-Tag: noindex` header** in `vercel.json` and redeploy.
-4. Check the live domain (pages, redirects, video, gift card button), then submit
-   `https://www.theasylumink.com/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
-5. Only after the new site is confirmed live, cancel the Wix website plan. If the domain is
-   *connected* to Wix through GoDaddy, disconnect it in Wix first so Wix doesn't fight the DNS change.
+**Phase 1, launch (only the 2 website records change):**
+1. Vercel → project `asylum-site` → Settings → Domains: add `www.theasylumink.com` (primary)
+   and `theasylumink.com` (set to redirect to www). Note the records Vercel shows.
+2. Wix → Domains → theasylumink.com → Manage DNS Records:
+   - `A` record for the root (`@` / theasylumink.com): replace the Wix IPs with Vercel's value.
+   - `CNAME` for `www`: replace the `wixdns.net` target with Vercel's value.
+   - **Leave MX, TXT, `_dmarc` and `email` records exactly as they are.**
+3. Wait for Vercel's Domains page to show both as Valid (minutes, occasionally hours).
+   Vercel issues the HTTPS certificate automatically.
+4. The `noindex` header only applies on `*.vercel.app`, so the real domain is indexable at once.
+   Submit `https://www.theasylumink.com/sitemap.xml` in Google Search Console.
+
+**Phase 2, before cancelling anything at Wix:**
+- Find out where the Google email is billed. If it's Google Workspace bought through Wix,
+  move the billing to Google directly first.
+- Move DNS off Wix: in GoDaddy, switch nameservers back to GoDaddy's defaults and recreate the
+  records there (Vercel A + www CNAME, the 5 Google MX records, SPF TXT, google-site-verification TXT).
+- Then cancel the Wix Premium plan and site.
 
 ## Before launch — open items
 
