@@ -42,7 +42,7 @@ FACEBOOK = "https://www.facebook.com/theasyluminkmn"
 # Contact form (Booking & Contact page) sends through Web3Forms to EMAIL.
 # Paste the free access key from https://web3forms.com here. Until it's set, the form
 # falls back to opening the visitor's email app. The key is safe to publish.
-CONTACT_FORM_KEY = ""
+CONTACT_FORM_KEY = "99a60d9d-b12d-4fb4-9698-efd55ea87664"
 GIFT_CARD_URL = "https://app.squareup.com/gift/MLNTE7CNZNKCY/order"
 
 # ---------------------------------------------------------------- images
