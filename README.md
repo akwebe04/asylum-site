@@ -116,15 +116,13 @@ client tools and **gift cards** on **Square**. Only the website moves; email and
 
 ## Before launch — open items
 
-1. **Contact form key.** The Booking & Contact form sends through [Web3Forms](https://web3forms.com)
-   to asylum@theasylumink.com. Paste the free access key into `CONTACT_FORM_KEY` in `build.py`
-   and redeploy. Until then the form falls back to opening the visitor's email app.
-2. **Copy changed from the original — please approve:**
+1. **Copy changed from the original — please approve:**
    - *Studio page:* "Stop by our studio" → "Visits are by appointment only" (no walk-ins).
    - *Home hero:* headline is now "Ready for some ink therapy?" (her signature phrase). The homepage closing band reads "You've been thinking about this for years. Let's start."
    - *Group page:* added "Perfect for" tags and a 3-step "how group sessions work".
    - Two dead blog links (`/about`, `/post/10-best-minnesota-tattoos-for-women`) now point to live pages.
-3. **Content gaps the brief flags:** more studio photos and more of Alisha.
+2. **Content gaps the brief flags:** more studio photos and more of Alisha.
 
-Done: gift cards go to Square (`GIFT_CARD_URL` in `build.py`); the age policy is consistent
+Done: the contact form sends through Web3Forms to asylum@theasylumink.com (key in `CONTACT_FORM_KEY`,
+managed in the Web3Forms dashboard; tested 2026-11-20); gift cards go to Square (`GIFT_CARD_URL` in `build.py`); the age policy is consistent
 everywhere (under 18 cannot be tattooed in Minnesota; children in the studio only if okayed ahead of time).
