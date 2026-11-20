@@ -39,7 +39,7 @@ TIKTOK = "https://www.tiktok.com/@theasylumink"
 FACEBOOK = "https://www.facebook.com/theasyluminkmn"
 # Gift cards were sold through a Wix widget. Point this at the new checkout
 # (Square gift cards, etc.) before launch.
-GIFT_CARD_URL = "mailto:" + EMAIL + "?subject=Gift%20card"
+GIFT_CARD_URL = "https://app.squareup.com/gift/MLNTE7CNZNKCY/order"
 
 # ---------------------------------------------------------------- images
 DIMS = {}
@@ -124,7 +124,7 @@ CATALOG = {
     "a67e75-04222c11e6": ("Fine line illustration on the forearm", "work"),
     "a67e75-0e1fed86c9": ("Clean, ready tattoo supplies on a gold tray", "studio"),
     "a67e75-125a69a0c6": ("Matching name tattoos in black and white", "matching"),
-    "a67e75-1ab05cf7e8": ("Studio shelf with candles, books and flowers", "studio"),
+    "a67e75-1ab05cf7e8": ("Studio shelf with books, flowers and decor", "studio"),
     "a67e75-20ad70f28e": ("Single continuous fine line running the length of the arm", "work"),
     "a67e75-2df18b8481": ("Matching fine line mountain tattoos above floral skulls", "matching"),
     "a67e75-3323d56d88": ("A child's name tattooed in the child's own handwriting", "work"),
@@ -255,9 +255,9 @@ def cta(title="Ready for some <em>ink therapy?</em>", text="Fill out an inquiry 
 def offer():
     """The 'We Offer' block shared by the service pages."""
     items = [
-        ("Just for women", "We only tattoo those who identify as women. It's nothing against men. So many women have never felt comfortable walking into a tattoo shop, and I wanted to change that."),
-        ("Your design, your way", "I draw your design before you come in. We go over it together and tweak the size and placement until you love it. Nothing touches your skin until you do."),
-        ("Clean, calm and safe", "Single use needles, sterile equipment and a space I keep spotless. Candles and music, not buzzing and shouting."),
+        ("Just for women", "We only tattoo those who identify as women. It's nothing against men. So many women have never felt comfortable walking into a tattoo shop, and we wanted to change that."),
+        ("Your design, your way", "We draw your design before you come in. We go over it together and tweak the size and placement until you love it. Nothing touches your skin until you do."),
+        ("Clean, calm and safe", "Single use needles, sterile equipment and a space we keep spotless. A calm, private room, not a busy shop."),
         ("Room for your people", "Bring your mom, your sister or your whole book club. Women travel in packs, and there's room for all of you."),
     ]
     f = "".join(f'<div class="feature"><span class="num">0{n}</span><h3>{t}</h3><p>{d}</p></div>'
@@ -751,15 +751,15 @@ def write_extras(built):
 - Address: 20779 Holyoke Ave, Suite 100, Lakeville, MN 55044. Entrance at the back of the building, off Howland Ave.
 - Email: {EMAIL}. No public phone number.
 - Hours: by appointment only. No walk-ins.
-- Who: tattoos only those who identify as women. 18+ unless consent is given beforehand.
+- Who: tattoos only those who identify as women. 18 or older only (Minnesota law). Children are not allowed in the studio unless okayed by The Asylum ahead of time.
 - Style: fine line, black and greyscale; very small amounts of color.
 - Placements not offered: ribs, feet, stomach, sternum, neck, fingers (hands are fine).
 - How to book: submit the tattoo inquiry form ({INQUIRY}), wait for a reply, then book and pay a non-refundable deposit. One reschedule allowed with 72+ hours' notice; under 24 hours is charged 50%; no-shows 100%.
 - Design: Alisha creates the design before the appointment and reviews it with the client before starting.
 - Groups: matching tattoos for pairs and groups of 5+; the studio has room for groups and a support person.
-- Gift cards available.
+- Gift cards available online: https://app.squareup.com/gift/MLNTE7CNZNKCY/order
 
-## Prices (USD, minimal detail; more detail can change the price; minimum applies)
+## Prices (USD)
 {pk}
 
 ## Pages
