@@ -64,16 +64,22 @@ image: 0174d0-e02d48fada
     <div class="panel reveal">
       <h3>Send a message</h3>
       <p class="muted" style="font-size:var(--fs-sm)">Any emails related to the items above will not be responded to. If you still have questions, feel free to email.</p>
-      <form class="form" data-mailto-form data-to="{{EMAIL}}" novalidate>
+      <form class="form" data-contact-form data-to="{{EMAIL}}" data-endpoint="https://api.web3forms.com/submit" data-key="{{CONTACT_FORM_KEY}}" novalidate>
+        <!-- spam trap: real visitors never see or fill this -->
+        <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="row">
           <div class="field"><label for="f-first">First name</label><input id="f-first" name="first" autocomplete="given-name" required></div>
           <div class="field"><label for="f-last">Last name</label><input id="f-last" name="last" autocomplete="family-name"></div>
         </div>
         <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
         <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" required></textarea><p class="help">Tattoo ideas go in the <a href="{{INQUIRY}}" target="_blank" rel="noopener">inquiry form</a>, not here.</p></div>
-        <button class="btn" type="submit">Send {{icon("arrow", "i--arrow")}}</button>
+        <button class="btn" type="submit" data-label="Send message">Send message {{icon("arrow", "i--arrow")}}</button>
         <p class="form-status" role="status" aria-live="polite"></p>
       </form>
+      <div class="form-success" data-form-success hidden tabindex="-1">
+        <p class="form-success__title">{{icon("check")}} Message sent</p>
+        <p>Thanks for reaching out. We'll reply to <strong data-success-email></strong> as soon as we can.</p>
+      </div>
     </div>
   </div>
 </section>

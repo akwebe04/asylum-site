@@ -360,6 +360,16 @@ h1 em, h2 em, h3 em { color: var(--pink-ink); }
   .hero-video__toggle .i { width: 16px; height: 16px; }
 }
 
+/* ---------- contact form states ---------- */
+.form[hidden], .form-success[hidden] { display: none; }
+.form-status.is-error { color: #b3261e; font-weight: 600; }
+.form-status a { color: inherit; }
+.form button[disabled] { opacity: .65; cursor: progress; }
+.form-success { padding: 24px; border-radius: var(--radius-lg); background: var(--blush-2); border-left: 4px solid var(--pink); }
+.form-success:focus { outline: none; }
+.form-success__title { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-h4); margin: 0 0 6px; }
+.form-success__title .i { color: var(--pink-ink); }
+
 /* ---------- link rows ---------- */
 .link-row { display: flex; flex-wrap: wrap; gap: 12px 28px; }
 

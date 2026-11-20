@@ -209,19 +209,60 @@
     if (initialChip) applyFilter(initialChip);
   }
 
-  /* contact form: opens the visitor's email app, pre-filled (no server needed) */
-  var form = document.querySelector("[data-mailto-form]");
+  /* contact form: sends through Web3Forms to the studio inbox. Without an access key
+     (or if the service is unreachable) it falls back to the visitor's email app. */
+  var form = document.querySelector("[data-contact-form]");
   if (form) {
+    var status = form.querySelector(".form-status");
+    var submitBtn = form.querySelector('button[type="submit"]');
+    var submitHTML = submitBtn.innerHTML;
+    var success = document.querySelector("[data-form-success]");
+    var to = form.dataset.to;
+    var setStatus = function (html, isError) {
+      status.innerHTML = html;
+      status.classList.toggle("is-error", !!isError);
+    };
+    var mailtoFallback = function (d, name) {
+      var body = d.get("message") + "\n\n" + name + "\n" + d.get("email");
+      window.location.href = "mailto:" + to + "?subject=" + encodeURIComponent("Website question from " + name) + "&body=" + encodeURIComponent(body);
+      setStatus("Opening your email app. If nothing happens, email <a href=\"mailto:" + to + "\">" + to + "</a> directly.");
+    };
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!form.reportValidity()) return;
       var d = new FormData(form);
-      var name = (d.get("first") + " " + d.get("last")).trim();
-      var body = d.get("message") + "\n\n— " + name + "\n" + d.get("email");
-      var href = "mailto:" + form.dataset.to + "?subject=" + encodeURIComponent("Website question from " + name) + "&body=" + encodeURIComponent(body);
-      window.location.href = href;
-      var s = form.querySelector(".form-status");
-      if (s) s.textContent = "Opening your email app… if nothing happens, email " + form.dataset.to + " directly.";
+      if (d.get("botcheck")) return; // spam trap ticked: silently ignore
+      var name = (d.get("first") + " " + (d.get("last") || "")).trim();
+      if (!form.dataset.key) { mailtoFallback(d, name); return; }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending…";
+      setStatus("");
+      fetch(form.dataset.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: form.dataset.key,
+          subject: "Website message from " + name,
+          from_name: "The Asylum website",
+          name: name,
+          email: d.get("email"),
+          replyto: d.get("email"),
+          message: d.get("message")
+        })
+      }).then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (res) {
+          if (!res.success) throw new Error(res.message || "send failed");
+          form.hidden = true;
+          success.querySelector("[data-success-email]").textContent = d.get("email");
+          success.hidden = false;
+          success.focus();
+        })
+        .catch(function () {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = submitHTML;
+          setStatus("Your message didn't send. Please try again, or email us at <a href=\"mailto:" + to + "\">" + to + "</a>.", true);
+        });
     });
   }
 })();

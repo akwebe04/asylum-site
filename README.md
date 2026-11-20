@@ -116,8 +116,9 @@ client tools and **gift cards** on **Square**. Only the website moves; email and
 
 ## Before launch — open items
 
-1. **Contact form.** Opens the visitor's email app pre-filled (no server needed). Swap for
-   Formspree/Netlify Forms if you want submissions collected.
+1. **Contact form key.** The Booking & Contact form sends through [Web3Forms](https://web3forms.com)
+   to asylum@theasylumink.com. Paste the free access key into `CONTACT_FORM_KEY` in `build.py`
+   and redeploy. Until then the form falls back to opening the visitor's email app.
 2. **Copy changed from the original — please approve:**
    - *Studio page:* "Stop by our studio" → "Visits are by appointment only" (no walk-ins).
    - *Home hero:* headline is now "Ready for some ink therapy?" (her signature phrase). The homepage closing band reads "You've been thinking about this for years. Let's start."

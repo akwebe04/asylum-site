@@ -39,6 +39,10 @@ TIKTOK = "https://www.tiktok.com/@theasylumink"
 FACEBOOK = "https://www.facebook.com/theasyluminkmn"
 # Gift cards were sold through a Wix widget. Point this at the new checkout
 # (Square gift cards, etc.) before launch.
+# Contact form (Booking & Contact page) sends through Web3Forms to EMAIL.
+# Paste the free access key from https://web3forms.com here. Until it's set, the form
+# falls back to opening the visitor's email app. The key is safe to publish.
+CONTACT_FORM_KEY = ""
 GIFT_CARD_URL = "https://app.squareup.com/gift/MLNTE7CNZNKCY/order"
 
 # ---------------------------------------------------------------- images
@@ -334,7 +338,7 @@ def link(slug):
 
 HELPERS = dict(img=img, gallery=gallery, strip=strip, mosaic=mosaic, portfolio=portfolio, icon=icon,
                cta=cta, faq=faq, google_badge=google_badge, reviews_summary=reviews_summary, offer=offer, quotes=quotes, stars=stars, link=link, INQUIRY=INQUIRY, EMAIL=EMAIL,
-               EMAIL_ALISHA=EMAIL_ALISHA, MAPS=MAPS, GIFT_CARD_URL=GIFT_CARD_URL, STUDIO=STUDIO,
+               EMAIL_ALISHA=EMAIL_ALISHA, MAPS=MAPS, GIFT_CARD_URL=GIFT_CARD_URL, CONTACT_FORM_KEY=CONTACT_FORM_KEY, STUDIO=STUDIO,
                INSTAGRAM=INSTAGRAM, TIKTOK=TIKTOK, FACEBOOK=FACEBOOK)
 
 # ---------------------------------------------------------------- icons
