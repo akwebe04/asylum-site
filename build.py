@@ -111,6 +111,7 @@ CATALOG = {
     "0174d0-bfb65b09c1": ("Fine line floral sleeve along the forearm", "work"),
     "0174d0-c77b0fef0b": ("Cassette tape and flowers fine line tattoo", "work"),
     "0174d0-cdd5cadc6d": ("Fine line dragonfly on the forearm", "work"),
+    "snail-forearm": ("Fine line snail on the inner forearm", "work"),
     "0174d0-ce7eb52230": ("Matching molecule tattoos on two forearms", "matching"),
     "0174d0-d915027f61": ("Lightbulb with wildflowers, fine line, on the forearm", "work"),
     "0174d0-dd3769a9b8": ("Tiny paper crane tattoo on the shoulder blade", "work"),
