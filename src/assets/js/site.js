@@ -265,4 +265,58 @@
         });
     });
   }
+
+  /* The Heard signup: adds the email to Square via /api/subscribe. If Square isn't
+     connected (or the API is unreachable) it emails the signup to the studio inbox
+     through Web3Forms instead, so nobody is lost. */
+  var heard = document.querySelector("[data-heard-form]");
+  if (heard) {
+    var hStatus = heard.querySelector(".form-status");
+    var hBtn = heard.querySelector('button[type="submit"]');
+    var hBtnHTML = hBtn.innerHTML;
+    var hSuccess = document.querySelector("[data-heard-success]");
+    var postJSON = function (url, data) {
+      return fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(data)
+      }).then(function (r) { return r.json().catch(function () { return {}; }); });
+    };
+    heard.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!heard.reportValidity()) return;
+      var d = new FormData(heard);
+      if (d.get("botcheck")) return;
+      var first = (d.get("first") || "").trim();
+      var email = (d.get("email") || "").trim();
+      hBtn.disabled = true;
+      hBtn.textContent = "Joining…";
+      hStatus.textContent = "";
+      hStatus.classList.remove("is-error");
+      var fallback = function () {
+        if (!heard.dataset.key) throw new Error("no fallback");
+        return postJSON(heard.dataset.fallback, {
+          access_key: heard.dataset.key,
+          subject: "New member of The Heard: " + email,
+          from_name: "The Asylum website",
+          name: first || "(no name given)",
+          email: email,
+          message: (first || "Someone") + " joined The Heard from the website.\n\nEmail: " + email + "\n\nAdd them to your Square email list."
+        }).then(function (res) { if (!res.success) throw new Error("fallback failed"); });
+      };
+      postJSON(heard.dataset.endpoint, { first: first, email: email })
+        .then(function (res) { if (!res.ok) return fallback(); }, fallback)
+        .then(function () {
+          heard.hidden = true;
+          hSuccess.hidden = false;
+          hSuccess.focus();
+        })
+        .catch(function () {
+          hBtn.disabled = false;
+          hBtn.innerHTML = hBtnHTML;
+          hStatus.textContent = "That didn't go through. Please try again in a moment.";
+          hStatus.classList.add("is-error");
+        });
+    });
+  }
 })();
