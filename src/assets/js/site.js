@@ -269,19 +269,21 @@
   /* The Heard signup: adds the email to Square via /api/subscribe. If Square isn't
      connected (or the API is unreachable) it emails the signup to the studio inbox
      through Web3Forms instead, so nobody is lost. */
-  var heard = document.querySelector("[data-heard-form]");
-  if (heard) {
+  var HEARD_KEY = "asylum-heard";
+  var heardGet = function () { try { return JSON.parse(localStorage.getItem(HEARD_KEY)) || {}; } catch (e) { return {}; } };
+  var heardSet = function (v) { try { localStorage.setItem(HEARD_KEY, JSON.stringify(v)); } catch (e) {} };
+  var postJSON = function (url, data) {
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(data)
+    }).then(function (r) { return r.json().catch(function () { return {}; }); });
+  };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-heard-form]"), function (heard) {
     var hStatus = heard.querySelector(".form-status");
     var hBtn = heard.querySelector('button[type="submit"]');
     var hBtnHTML = hBtn.innerHTML;
-    var hSuccess = document.querySelector("[data-heard-success]");
-    var postJSON = function (url, data) {
-      return fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(data)
-      }).then(function (r) { return r.json().catch(function () { return {}; }); });
-    };
+    var hSuccess = heard.closest("[data-heard]").querySelector("[data-heard-success]");
     heard.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!heard.reportValidity()) return;
@@ -307,6 +309,7 @@
       postJSON(heard.dataset.endpoint, { first: first, email: email })
         .then(function (res) { if (!res.ok) return fallback(); }, fallback)
         .then(function () {
+          heardSet({ joined: Date.now() });
           heard.hidden = true;
           hSuccess.hidden = false;
           hSuccess.focus();
@@ -318,5 +321,32 @@
           hStatus.classList.add("is-error");
         });
     });
+  });
+
+  /* The Heard pop-up: opens once, 8 seconds into a visit. Never shown again after a
+     signup, and not for 30 days after someone closes it. Not opened while the visitor
+     is typing in a form or has another dialog open. */
+  var pop = document.getElementById("heard-pop");
+  if (pop && typeof pop.showModal === "function") {
+    var st = heardGet();
+    var DAY = 864e5;
+    var snoozed = st.joined || (st.closed && Date.now() - st.closed < 30 * DAY);
+    var closePop = function () {
+      if (!heardGet().joined) heardSet({ closed: Date.now() });
+      pop.close();
+    };
+    Array.prototype.forEach.call(pop.querySelectorAll("[data-heard-close]"), function (b) {
+      b.addEventListener("click", closePop);
+    });
+    pop.addEventListener("cancel", function (e) { e.preventDefault(); closePop(); });
+    pop.addEventListener("click", function (e) { if (e.target === pop) closePop(); }); // backdrop
+    if (!snoozed) {
+      setTimeout(function () {
+        var busy = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+        if (busy || document.querySelector("dialog[open]") || heardGet().joined) return;
+        pop.showModal();
+        heardSet({ closed: Date.now() }); // seen once; reopen only after 30 days
+      }, 8000);
+    }
   }
 })();

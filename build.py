@@ -257,23 +257,19 @@ def cta(title="Ready for some <em>ink therapy?</em>", text="Fill out an inquiry 
 </section>'''
 
 
-def heard_signup():
-    """Email list signup for The Heard, shown above the footer on every page.
+HEARD_LEDE = "Our circle of women who get early access, and the charitable heart of The Asylum. Join to get insider drops and news first."
+
+
+def heard_form(p):
+    """The Heard signup form + thank-you note. `p` keeps ids unique (band vs pop-up).
     Posts to /api/subscribe (adds the person to Square Customers). If Square isn't
     connected yet, site.js sends the signup to the studio inbox through Web3Forms."""
-    return f'''<section class="heard section--blush" aria-labelledby="heard-title">
-  <div class="wrap heard__grid">
-    <div class="heard__copy">
-      <p class="eyebrow">{icon("spade")} The Heard</p>
-      <h2 id="heard-title">Join <em>The Heard.</em></h2>
-      <p class="lede">Our circle of women who get early access, and the charitable heart of The Asylum. Join to get insider drops and news first.</p>
-    </div>
-    <div class="heard__form-wrap">
+    return f'''<div class="heard__form-wrap" data-heard>
       <form class="form heard__form" data-heard-form data-endpoint="/api/subscribe" data-fallback="https://api.web3forms.com/submit" data-key="{CONTACT_FORM_KEY}" novalidate>
         <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="row">
-          <div class="field"><label for="h-first">First name</label><input id="h-first" name="first" autocomplete="given-name"></div>
-          <div class="field"><label for="h-email">Email</label><input id="h-email" name="email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="{p}-first">First name</label><input id="{p}-first" name="first" autocomplete="given-name"></div>
+          <div class="field"><label for="{p}-email">Email</label><input id="{p}-email" name="email" type="email" autocomplete="email" required></div>
         </div>
         <div><button class="btn btn--pink" type="submit">Join The Heard {icon("arrow", "i--arrow")}</button></div>
         <p class="heard__fine">No spam. Unsubscribe anytime.</p>
@@ -283,9 +279,32 @@ def heard_signup():
         <p class="form-success__title">{icon("check")} Welcome to The Heard</p>
         <p>You're on the list. Watch your inbox for the next drop.</p>
       </div>
+    </div>'''
+
+
+def heard_signup():
+    """The Heard band above the footer, plus the pop-up (opened by site.js after a few
+    seconds, once per visitor; never again after they close it or sign up)."""
+    return f'''<section class="heard section--blush" aria-labelledby="heard-title">
+  <div class="wrap heard__grid">
+    <div class="heard__copy">
+      <p class="eyebrow">{icon("spade")} The Heard</p>
+      <h2 id="heard-title">Join <em>The Heard.</em></h2>
+      <p class="lede">{HEARD_LEDE}</p>
     </div>
+    {heard_form("h")}
   </div>
-</section>'''
+</section>
+<dialog class="heard-pop" id="heard-pop" aria-labelledby="heard-pop-title">
+ <div class="heard-pop__inner">
+  <button class="heard-pop__close" type="button" aria-label="Close" data-heard-close>{icon("close")}</button>
+  <p class="eyebrow">{icon("spade")} The Heard</p>
+  <h2 id="heard-pop-title">Join <em>The Heard.</em></h2>
+  <p class="heard-pop__lede">{HEARD_LEDE}</p>
+  {heard_form("hp")}
+  <button class="heard-pop__later" type="button" data-heard-close>No thanks</button>
+ </div>
+</dialog>'''
 
 
 def offer():
