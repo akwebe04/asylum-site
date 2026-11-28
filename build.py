@@ -388,21 +388,25 @@ def link(slug):
 
 
 # The Heard monthly giving, shown on /the-heard. One line per month, newest last:
-# ("Month Year", "Charity name", dollars donated, or None if the month isn't finished yet).
+# ("Month Year", "Charity name", dollars donated or None if not known yet, "one line about them", "their website").
 # The running total adds up every month that has an amount.
 HEARD_GIVING = [
-    ("January 2027", "Girls are Powerful", None),
+    ("January 2027", "Girls Are Powerful", None,
+     "A St. Paul nonprofit dedicated to empowering girls and young women. Inspire. Empower. Lead.",
+     "https://girlsarepowerful.org/"),
 ]
 
 
 def heard_giving():
     """Monthly giving cards + running total for The Heard page (reads HEARD_GIVING)."""
     cards = []
-    for month, charity, amount in reversed(HEARD_GIVING):
+    for month, charity, amount, about, url in reversed(HEARD_GIVING):
         shown = f'<span class="card__price">${amount:,.0f}</span> donated' if amount is not None else "Amount coming soon"
+        name = f'<a href="{esc(url)}" target="_blank" rel="noopener">{esc(charity)}</a>' if url else esc(charity)
         cards.append(f'<div class="card"><div class="card__body"><p class="eyebrow">{esc(month)}</p>'
-                     f'<h3>{esc(charity)}</h3><div class="card__meta"><span>{shown}</span></div></div></div>')
-    total = sum(a for _, _, a in HEARD_GIVING if a is not None)
+                     f'<h3>{name}</h3>{f"<p>{esc(about)}</p>" if about else ""}'
+                     f'<div class="card__meta"><span>{shown}</span></div></div></div>')
+    total = sum(e[2] for e in HEARD_GIVING if e[2] is not None)
     total_html = (f'<p class="heard-total reveal">Given together so far: <strong>${total:,.0f}</strong></p>'
                   if total else "")
     return total_html + '<div class="cards reveal-stagger">' + "".join(cards) + "</div>"
