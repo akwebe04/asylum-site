@@ -257,7 +257,7 @@ def cta(title="Ready for some <em>ink therapy?</em>", text="Fill out an inquiry 
 </section>'''
 
 
-HEARD_LEDE = "Our circle of women who get early access, and the charitable heart of The Asylum. Join to get insider drops and news first."
+HEARD_LEDE = "Our circle of women who get early access and give back together. Join to get insider drops and news first."
 
 
 def heard_form(p):
