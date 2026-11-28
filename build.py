@@ -257,7 +257,7 @@ def cta(title="Ready for some <em>ink therapy?</em>", text="Fill out an inquiry 
 </section>'''
 
 
-HEARD_LEDE = "Early access, insider drops and ink with a purpose. The Heard is how The Asylum gives back to charities for women and girls. Join to be part of it."
+HEARD_LEDE = "Early access to every pin-up event, starting in 2027. Each one gives to a Minnesota charity for women and girls."
 
 
 def heard_form(p):
@@ -289,7 +289,7 @@ def heard_signup():
   <div class="wrap heard__grid">
     <div class="heard__copy">
       <p class="eyebrow">{icon("spade")} The Heard</p>
-      <h2 id="heard-title">Join <em>The Heard.</em></h2>
+      <h2 id="heard-title">Join <em>The Asylum Heard.</em></h2>
       <p class="lede">{HEARD_LEDE}</p>
     </div>
     {heard_form("h")}
@@ -299,7 +299,7 @@ def heard_signup():
  <div class="heard-pop__inner">
   <button class="heard-pop__close" type="button" aria-label="Close" data-heard-close>{icon("close")}</button>
   <p class="eyebrow">{icon("spade")} The Heard</p>
-  <h2 id="heard-pop-title">Join <em>The Heard.</em></h2>
+  <h2 id="heard-pop-title">Join <em>The Asylum Heard.</em></h2>
   <p class="heard-pop__lede">{HEARD_LEDE}</p>
   {heard_form("hp")}
   <button class="heard-pop__later" type="button" data-heard-close>No thanks</button>
