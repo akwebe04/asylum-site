@@ -60,14 +60,61 @@ async function readJson(req, limit) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
 }
 
+const short = (j) => (j && j.error ? (typeof j.error === "string" ? j.error : [j.error.type, j.error.message].filter(Boolean).join(": ")) : "");
+
+// Make sure the table and every field exist: create the table if it's missing,
+// and add any field that isn't there yet (e.g. if someone made the table by hand).
+let schemaOk = false;
+async function ensureSchema(token, base) {
+  if (schemaOk) return { ok: true };
+  const meta = await airtable(token, `/meta/bases/${base}/tables`);
+  if (!meta.ok) return { ok: false, step: "read base", status: meta.status, why: short(meta.json) };
+  const table = (meta.json.tables || []).find((t) => t.name === TABLE);
+  if (!table) {
+    const made = await airtable(token, `/meta/bases/${base}/tables`, {
+      method: "POST",
+      body: JSON.stringify({ name: TABLE, description: "Inquiries from the Tattoo Finder on theasylumink.com", fields: FIELDS }),
+    });
+    if (!made.ok) return { ok: false, step: "create table", status: made.status, why: short(made.json) };
+  } else {
+    const have = new Set((table.fields || []).map((f) => f.name));
+    for (const f of FIELDS) {
+      if (have.has(f.name)) continue;
+      const add = await airtable(token, `/meta/bases/${base}/tables/${table.id}/fields`, { method: "POST", body: JSON.stringify(f) });
+      if (!add.ok) return { ok: false, step: `add field "${f.name}"`, status: add.status, why: short(add.json) };
+    }
+  }
+  schemaOk = true;
+  return { ok: true };
+}
+
 module.exports = async function handler(req, res) {
+  const token = (process.env.AIRTABLE_TOKEN || "").trim();
+  const base = process.env.AIRTABLE_BASE_ID;
+
+  // GET = a health check that writes no records: open /api/inquiry in a browser to see what's wrong.
+  if (req.method === "GET") {
+    const out = { tokenSet: !!token, baseIdSet: !!base, baseIdLooksRight: !!base && /^app[A-Za-z0-9]{14}$/.test(base.trim()) };
+    if (token && base) {
+      const meta = await airtable(token, `/meta/bases/${base.trim()}/tables`);
+      out.canReadBase = meta.ok;
+      if (!meta.ok) out.problem = `Airtable said ${meta.status} ${short(meta.json)}`;
+      else {
+        const t = (meta.json.tables || []).find((x) => x.name === TABLE);
+        out.tableExists = !!t;
+        out.tables = (meta.json.tables || []).map((x) => x.name);
+        if (t) out.missingFields = FIELDS.map((f) => f.name).filter((n) => !(t.fields || []).some((f) => f.name === n));
+      }
+    }
+    out.ok = !!(out.canReadBase && (out.tableExists ? !out.missingFields.length : true));
+    return res.status(200).json(out);
+  }
   if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
+    res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ error: "Use POST" });
   }
-  const token = process.env.AIRTABLE_TOKEN;
-  const base = process.env.AIRTABLE_BASE_ID;
   if (!token || !base) return res.status(503).json({ error: "Airtable isn't set up yet" });
+  const baseId = base.trim();
 
   let d;
   try {
@@ -90,29 +137,25 @@ module.exports = async function handler(req, res) {
   if (!fields.Name || !fields.Email) return res.status(400).json({ error: "Missing name or email" });
 
   const create = () =>
-    airtable(token, `/${base}/${encodeURIComponent(TABLE)}`, {
+    airtable(token, `/${baseId}/${encodeURIComponent(TABLE)}`, {
       method: "POST",
       body: JSON.stringify({ records: [{ fields }], typecast: true }),
     });
 
   try {
     let r = await create();
-    if (!r.ok && (r.status === 404 || r.status === 403)) {
-      // First inquiry: make the table if it isn't there yet, then try again.
-      const meta = await airtable(token, `/meta/bases/${base}/tables`);
-      const exists = meta.ok && (meta.json.tables || []).some((t) => t.name === TABLE);
-      if (!exists) {
-        const made = await airtable(token, `/meta/bases/${base}/tables`, {
-          method: "POST",
-          body: JSON.stringify({ name: TABLE, description: "Inquiries from the Tattoo Finder on theasylumink.com", fields: FIELDS }),
-        });
-        if (!made.ok) console.error("Airtable table create failed", made.status, made.json);
+    if (!r.ok && [403, 404, 422].includes(r.status)) {
+      // First inquiry (no table yet) or missing fields: fix the table, then try again.
+      const sc = await ensureSchema(token, baseId);
+      if (!sc.ok) {
+        console.error("Airtable setup failed", sc);
+        return res.status(502).json({ error: "Couldn't set up the Airtable table", detail: sc });
       }
       r = await create();
     }
     if (!r.ok) {
       console.error("Airtable record failed", r.status, r.json);
-      return res.status(502).json({ error: "Couldn't save to Airtable" });
+      return res.status(502).json({ error: "Couldn't save to Airtable", detail: { status: r.status, why: short(r.json) } });
     }
     return res.status(200).json({ ok: true });
   } catch (e) {
