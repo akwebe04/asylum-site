@@ -387,10 +387,31 @@ def link(slug):
     return "/" if slug in ("", "home") else "/" + slug
 
 
+# The Heard monthly giving, shown on /the-heard. One line per month, newest last:
+# ("Month Year", "Charity name", dollars donated, or None if the month isn't finished yet).
+# The running total adds up every month that has an amount.
+HEARD_GIVING = [
+    ("January 2027", "Girls are Powerful", None),
+]
+
+
+def heard_giving():
+    """Monthly giving cards + running total for The Heard page (reads HEARD_GIVING)."""
+    cards = []
+    for month, charity, amount in reversed(HEARD_GIVING):
+        shown = f'<span class="card__price">${amount:,.0f}</span> donated' if amount is not None else "Amount coming soon"
+        cards.append(f'<div class="card"><div class="card__body"><p class="eyebrow">{esc(month)}</p>'
+                     f'<h3>{esc(charity)}</h3><div class="card__meta"><span>{shown}</span></div></div></div>')
+    total = sum(a for _, _, a in HEARD_GIVING if a is not None)
+    total_html = (f'<p class="heard-total reveal">Given together so far: <strong>${total:,.0f}</strong></p>'
+                  if total else "")
+    return total_html + '<div class="cards reveal-stagger">' + "".join(cards) + "</div>"
+
+
 HELPERS = dict(img=img, gallery=gallery, strip=strip, mosaic=mosaic, portfolio=portfolio, icon=icon,
                cta=cta, faq=faq, google_badge=google_badge, reviews_summary=reviews_summary, offer=offer, quotes=quotes, stars=stars, link=link, INQUIRY=INQUIRY, EMAIL=EMAIL,
                EMAIL_ALISHA=EMAIL_ALISHA, MAPS=MAPS, GIFT_CARD_URL=GIFT_CARD_URL, CONTACT_FORM_KEY=CONTACT_FORM_KEY, STUDIO=STUDIO,
-               INSTAGRAM=INSTAGRAM, TIKTOK=TIKTOK, FACEBOOK=FACEBOOK, heard_form=heard_form)
+               INSTAGRAM=INSTAGRAM, TIKTOK=TIKTOK, FACEBOOK=FACEBOOK, heard_form=heard_form, heard_giving=heard_giving)
 
 # ---------------------------------------------------------------- icons
 STROKE_ICONS = {"arrow", "check", "x", "plus", "chev-down", "chev-left", "chev-right", "mail", "pin",
