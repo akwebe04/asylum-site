@@ -724,6 +724,10 @@ a.card:hover .card__meta .i { transform: translateX(4px); }
 @media (prefers-reduced-motion: reduce) { .heard-pop[open] { animation: none; } }
 @media print { .heard-pop { display: none; } }
 
+/* placeholder copy still to be written (hidden pages only) */
+.todo { margin: 16px 0 0; padding: 12px 16px; border: 2px dashed var(--pink); border-radius: var(--radius); background: #fff; color: var(--ink); font-size: var(--fs-sm); }
+.todo strong { color: #C4006F; }
+
 /* ---------- blog ---------- */
 .post-card .card__media { aspect-ratio: 4 / 3; }
 .post-card time, .post-meta { font-size: var(--fs-xs); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }

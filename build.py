@@ -390,7 +390,7 @@ def link(slug):
 HELPERS = dict(img=img, gallery=gallery, strip=strip, mosaic=mosaic, portfolio=portfolio, icon=icon,
                cta=cta, faq=faq, google_badge=google_badge, reviews_summary=reviews_summary, offer=offer, quotes=quotes, stars=stars, link=link, INQUIRY=INQUIRY, EMAIL=EMAIL,
                EMAIL_ALISHA=EMAIL_ALISHA, MAPS=MAPS, GIFT_CARD_URL=GIFT_CARD_URL, CONTACT_FORM_KEY=CONTACT_FORM_KEY, STUDIO=STUDIO,
-               INSTAGRAM=INSTAGRAM, TIKTOK=TIKTOK, FACEBOOK=FACEBOOK)
+               INSTAGRAM=INSTAGRAM, TIKTOK=TIKTOK, FACEBOOK=FACEBOOK, heard_form=heard_form)
 
 # ---------------------------------------------------------------- icons
 STROKE_ICONS = {"arrow", "check", "x", "plus", "chev-down", "chev-left", "chev-right", "mail", "pin",
@@ -609,6 +609,7 @@ def layout(page, body):
     og_img = SITE_URL + "/assets/img/" + page.get("image", "0174d0-affb153d9a") + ".webp"
     ld = structured_data(page, body, canonical, og_img)
     year = datetime.date.today().year
+    hidden = page.get("hidden") == "yes"  # unlisted page: noindex, no sitemap, no Heard band/pop-up
     return f'''<!doctype html>
 <html lang="en-US">
 <head>
@@ -616,6 +617,7 @@ def layout(page, body):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
+{'<meta name="robots" content="noindex, nofollow">' if hidden else ""}
 <link rel="canonical" href="{canonical}">
 <link rel="alternate" type="application/rss+xml" title="The Asylum blog" href="/blog-feed.xml">
 <meta name="geo.region" content="US-MN">
@@ -659,7 +661,7 @@ def layout(page, body):
 <main id="main">
 {body}
 </main>
-{heard_signup()}
+{"" if hidden else heard_signup()}
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
@@ -768,6 +770,8 @@ def write_extras(built):
     # sitemap with images (helps Google Images + local pack photos)
     rows = []
     for page, body in sorted(built, key=lambda pb: pb[0]["slug"]):
+        if page.get("hidden") == "yes":
+            continue  # unlisted pages stay out of the sitemap
         loc = SITE_URL + ("/" + page["slug"] if page["slug"] else "/")
         imgs = list(dict.fromkeys(re.findall(r'src="/assets/img/(?:sm/)?([^"]+?)\.webp"', body)))[:30]
         im = "".join(f"<image:image><image:loc>{SITE_URL}/assets/img/{i}.webp</image:loc></image:image>" for i in imgs)
