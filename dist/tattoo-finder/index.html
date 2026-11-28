@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tattoo Finder | The Asylum, Lakeville MN</title>
+<meta name="description" content="Tell Alisha about your tattoo idea in about three minutes: your idea, spot, size and inspiration. See your package and price, then send it straight to The Asylum.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#faf7f4">
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Nunito+Sans:opsz,wght@6..12,400..800&display=swap">
+<style>
+/* Layout: one calm question card on the left, a live "your plan" card pinned on the right (desktop) or a sticky match bar (phone).
+   Single light theme on purpose: it mirrors theasylumink.com, which is paper + ink + hot pink. */
+:root{
+  --paper:#faf7f4; --paper-2:#f3ece7; --blush:#f6dbe5; --blush-2:#fbecf1;
+  --pink:#f2037f; --pink-ink:#c4006f; --ink:#161215; --ink-2:#2b2428; --muted:#5c5359;
+  --line:rgba(22,18,21,.14); --line-strong:rgba(22,18,21,.3); --on-ink:#faf7f4;
+  --warn-bg:#fff4dc; --warn-ink:#7a4b00; --no-bg:#efe9e6; --ok-ink:#1f6b4f;
+  --font-display:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;
+  --font-body:"Nunito Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --r:6px; --r-lg:16px;
+  --shadow:0 1px 2px rgba(22,18,21,.06),0 14px 34px -16px rgba(22,18,21,.28);
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:16.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pink-ink);outline-offset:3px}
+a{color:var(--pink-ink)}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 120px}
+
+/* demo ribbon */
+.demo{background:var(--ink);color:var(--on-ink);font-size:14px}
+.demo .in{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.demo b{color:var(--pink);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px;margin-right:8px}
+.seg{display:inline-flex;border:1px solid rgba(250,247,244,.35);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--on-ink);border-radius:999px;padding:5px 14px;font-weight:700;font-size:13.5px}
+.seg button[aria-pressed="true"]{background:var(--pink);color:var(--ink)}
+.demo .link{background:none;border:0;color:var(--on-ink);text-decoration:underline;text-underline-offset:3px;font-size:13.5px;padding:4px}
+
+/* header */
+.head{display:flex;align-items:center;gap:18px;padding-block:28px 6px}
+.head a{flex:none;display:block}.head img{width:64px;height:auto;display:block}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--pink-ink);margin:0}
+h1{font-family:var(--font-display);font-weight:500;font-size:clamp(34px,5.4vw,58px);line-height:1.02;margin:2px 0 0;letter-spacing:-.01em;text-wrap:balance}
+h1 em{color:var(--pink-ink)}
+.lede{color:var(--muted);margin:10px 0 0;max-width:58ch}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;margin-top:22px}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}.side{display:none}}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:clamp(18px,3.4vw,34px);min-width:0}
+
+/* progress */
+.prog{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13.5px;color:var(--muted);margin-bottom:8px;flex-wrap:wrap}
+.prog strong{color:var(--ink);font-weight:800}
+.bar{height:3px;background:var(--paper-2);border-radius:3px;overflow:hidden;margin-bottom:26px}
+.bar i{display:block;height:100%;background:var(--pink);transition:width .35s cubic-bezier(.22,1,.36,1)}
+
+h2{font-family:var(--font-display);font-weight:500;font-size:clamp(27px,3.6vw,38px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+h2 em{color:var(--pink-ink)}
+.hint{color:var(--muted);margin:0 0 20px;max-width:60ch}
+.lbl{display:block;font-weight:800;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;margin:24px 0 10px}
+.lbl small{text-transform:none;letter-spacing:0;font-weight:600;color:var(--muted);font-size:13.5px;margin-left:6px}
+textarea,input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],select{width:100%;background:var(--paper);border:1px solid var(--line-strong);border-radius:var(--r);padding:12px 14px;min-height:48px}
+textarea{min-height:130px;resize:vertical;line-height:1.55}
+textarea:focus,input:focus,select:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px var(--blush)}
+.example{display:grid;gap:8px;background:var(--blush-2);border-radius:var(--r);padding:12px 14px;font-size:14.5px;margin-top:10px}
+.example p{margin:0}
+.example .x{color:var(--muted)}
+.example .x s{text-decoration-color:var(--pink-ink)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line-strong);background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14.5px;min-height:42px}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.opt{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line-strong);background:#fff;border-radius:var(--r-lg);padding:14px 16px;font-weight:800;line-height:1.3;min-height:64px}
+.opt span{font-weight:500;font-size:14px;color:var(--muted)}
+.opt[aria-pressed="true"]{border-color:var(--ink);background:var(--blush-2);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.opt.big{padding:18px}
+.opt .ic{font-family:var(--font-display);font-size:26px;color:var(--pink-ink);line-height:1;margin-bottom:4px}
+
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line-strong);border-radius:999px;background:#fff}
+.stepper button{width:46px;height:46px;border:0;background:transparent;font-size:22px;font-weight:700;border-radius:999px}
+.stepper output{min-width:64px;text-align:center;font-family:var(--font-display);font-size:26px;font-variant-numeric:tabular-nums}
+
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:30px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);background:#fff;border-radius:999px;padding:12px 24px;font-weight:800;min-height:48px;transition:transform .12s,background .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn.pink{background:var(--pink);border-color:var(--pink);color:var(--ink)}
+.btn.ghost{border-color:transparent;background:transparent;padding-inline:8px;text-decoration:underline;text-underline-offset:3px}
+.err{color:var(--pink-ink);font-weight:700;font-size:14.5px;margin:14px 0 0}
+.err:empty{display:none}
+.note{display:flex;gap:10px;align-items:flex-start;border-radius:var(--r);padding:12px 14px;font-size:14.5px;margin-top:14px}
+.note.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.note.no{background:var(--no-bg);color:var(--ink-2)}
+.note.info{background:var(--blush-2);color:var(--ink-2)}
+.note b{display:block}
+
+/* inspiration grid */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:0 -4px;padding-inline:4px;scrollbar-width:thin}
+.tabs .chip{flex:none;font-size:13.5px;padding:6px 14px;min-height:38px}
+.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:640px){.gallery{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+.pc{position:relative;padding:0;border:0;background:var(--paper-2);border-radius:999px 999px var(--r) var(--r);overflow:hidden;aspect-ratio:1/1.1;max-width:100%}
+.pc img{width:100%;height:100%;object-fit:cover;display:block}
+.pc .h{position:absolute;right:6px;bottom:6px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.pc .h svg{width:17px;height:17px;fill:none;stroke:var(--ink);stroke-width:2}
+.pc[aria-pressed="true"]{box-shadow:0 0 0 3px var(--pink)}
+.pc[aria-pressed="true"] .h{background:var(--pink)}
+.pc[aria-pressed="true"] .h svg{fill:var(--ink)}
+.count{font-size:14px;color:var(--muted);margin-top:10px}
+.drop{display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px dashed var(--line-strong);border-radius:var(--r-lg);padding:18px;text-align:center;background:var(--paper);cursor:pointer;font-weight:800}
+.drop span{font-weight:500;color:var(--muted);font-size:14px}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.thumb{position:relative;width:78px;height:78px;border-radius:var(--r);overflow:hidden;background:var(--paper-2);border:1px solid var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(255,255,255,.95);font-weight:800;line-height:1;padding:0}
+
+/* body map */
+.mapwrap{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:600px){.mapwrap{grid-template-columns:minmax(0,1fr)}}
+.mapcol{display:flex;flex-direction:column;align-items:center;gap:10px}
+.viewseg{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:3px;background:#fff}
+.viewseg button{border:0;background:transparent;border-radius:999px;padding:6px 18px;font-weight:800;font-size:14px}
+.viewseg button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
+svg.body{width:100%;max-width:230px;height:auto;display:block}
+.sil{fill:var(--paper-2);stroke:none}
+.z{fill:#fff;stroke:var(--ink);stroke-width:1;cursor:pointer;transition:fill .12s}
+.z:hover{fill:var(--blush)}
+.z.warn{fill:#fff6e4}
+.z.no{fill:url(#hatch);cursor:not-allowed}
+.z.sel{fill:var(--pink)}
+.z:focus-visible{outline:none;stroke:var(--pink-ink);stroke-width:3}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);justify-content:center}
+.legend i{display:inline-block;width:12px;height:12px;border:1px solid var(--ink);vertical-align:-1px;margin-right:5px;border-radius:3px}
+.zinfo{border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;background:var(--paper)}
+.zinfo h3{font-family:var(--font-display);font-weight:500;font-size:24px;margin:0;line-height:1.15}
+.zinfo p{margin:6px 0 0;color:var(--muted);font-size:14.5px}
+.sides{display:flex;gap:8px;margin-top:12px}
+
+/* sizes */
+.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sz{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--line-strong);background:#fff;border-radius:var(--r-lg);padding:14px 14px 12px;min-height:112px}
+.sz b{font-family:var(--font-display);font-weight:500;font-size:22px;line-height:1.05}
+.sz span{font-size:13.5px;color:var(--muted);line-height:1.3}
+.sz .ruler{height:10px;position:relative;margin-top:auto}
+.sz .ruler i{position:absolute;left:0;top:3px;height:4px;border-radius:4px;background:var(--pink)}
+.sz .ruler::before{content:"";position:absolute;left:0;right:0;top:4px;height:2px;background:repeating-linear-gradient(90deg,var(--line-strong) 0 1px,transparent 1px 10%)}
+.sz[aria-pressed="true"]{border-color:var(--ink);background:var(--blush-2);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.inline input{width:120px}
+
+/* match */
+.match{border:1px solid var(--ink);border-radius:var(--r-lg);overflow:hidden}
+.match-h{background:var(--ink);color:var(--on-ink);padding:20px 22px}
+.match-h small{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--pink)}
+.match-h strong{display:block;font-family:var(--font-display);font-weight:500;font-size:clamp(28px,4vw,40px);line-height:1.08;margin-top:4px}
+.match-h .price{font-family:var(--font-display);font-size:clamp(30px,4.4vw,44px);color:var(--pink);font-variant-numeric:tabular-nums}
+.match-b{padding:18px 22px;display:grid;gap:12px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line);align-items:baseline}
+.li:last-child{border-bottom:0;padding-bottom:0}
+.li b{display:block}
+.li span{color:var(--muted);font-size:14px}
+.li .amt{font-weight:800;font-variant-numeric:tabular-nums}
+.fine{font-size:14px;color:var(--muted);margin:14px 0 0}
+
+/* side plan */
+.side{position:sticky;top:20px}
+.plan{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow)}
+.plan-h{padding:16px 18px;border-bottom:1px solid var(--line);background:var(--blush-2)}
+.plan-h small{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--pink-ink)}
+.plan-h strong{font-family:var(--font-display);font-weight:500;font-size:24px;line-height:1.15;display:block}
+.plan-h .p{font-family:var(--font-display);font-size:28px;font-variant-numeric:tabular-nums}
+.plan dl{margin:0;padding:6px 18px 14px}
+.plan .f{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.plan .f:last-child{border-bottom:0}
+.plan dt{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.plan dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.plan .empty{color:var(--muted)}
+.plan .tn{font-family:var(--font-display);font-size:17px}
+.mini{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.mini img{width:34px;height:34px;object-fit:cover;border-radius:999px 999px 3px 3px}
+
+/* phone match bar */
+.mbar{display:none}
+@media(max-width:960px){
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ink);color:var(--on-ink);
+    padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+  .mbar strong{font-family:var(--font-display);font-weight:500;font-size:18px;display:block;line-height:1.1}
+  .mbar small{color:rgba(250,247,244,.7)}
+  .mbar .p{font-family:var(--font-display);font-size:24px;color:var(--pink);font-variant-numeric:tabular-nums;white-space:nowrap}
+}
+
+/* send */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.check{display:flex;gap:12px;align-items:flex-start;margin-top:14px;font-size:15.5px}
+.check input{width:22px;height:22px;margin-top:2px;accent-color:var(--pink-ink);flex:none}
+
+/* email view */
+.mail{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden;margin-top:22px}
+.mail-meta{padding:16px 22px;border-bottom:1px solid var(--line);font-size:14px;display:grid;gap:3px;background:var(--paper)}
+.mail-meta div{display:flex;gap:8px;min-width:0}
+.mail-meta span{color:var(--muted);width:62px;flex:none}
+.mail-meta b{overflow-wrap:anywhere;min-width:0}
+.mail-body{padding:22px;display:grid;gap:20px}
+.mail h3{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--pink-ink);margin:0 0 8px}
+.mail .pk{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;border:1px solid var(--ink);border-radius:var(--r);padding:14px 16px}
+.mail .pk strong{font-family:var(--font-display);font-weight:500;font-size:24px}
+.mail .pk .p{font-family:var(--font-display);font-size:26px;color:var(--pink-ink)}
+.flags{display:grid;gap:8px}
+.flag{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-size:14.5px;align-items:start}
+.flag i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;border:1px solid var(--ink)}
+.flag.warn i{background:#ffd98a}
+.flag.info i{background:var(--blush)}
+.flag small{display:block;color:var(--muted);font-size:13.5px}
+.kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 14px;font-size:14.5px;margin:0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;overflow-wrap:anywhere;min-width:0}
+@media(max-width:520px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
+.tt{border-top:1px solid var(--line);padding-top:16px}
+.tt h4{font-family:var(--font-display);font-weight:500;font-size:22px;margin:0 0 6px}
+.tt blockquote{margin:0 0 10px;padding-left:12px;border-left:2px solid var(--pink);font-style:italic}
+.refs{display:flex;gap:6px;flex-wrap:wrap}
+.refs img{width:64px;height:64px;object-fit:cover;border-radius:var(--r)}
+.refs .lnk{font-size:13px;color:var(--pink-ink);text-decoration:underline;align-self:center}
+.done{text-align:left}
+.done .tick{width:56px;height:56px;border-radius:50%;background:var(--pink);display:grid;place-items:center;margin-bottom:14px}
+.done .tick svg{width:26px;height:26px;stroke:var(--ink);stroke-width:2.5;fill:none}
+.steps3{display:grid;gap:10px;margin:18px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps3 li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;counter-increment:s}
+.steps3 li::before{content:counter(s);width:28px;height:28px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:13px}
+/* heavier display type: Bodoni hairlines get too thin to read at lighter weights */
+h1,h2{font-weight:700!important}
+h1 em,h2 em{font-weight:600}
+.zinfo h3,.match-h strong,.plan-h strong,.sz b,.tt h4,.mail .pk strong,.mbar strong,.plan .tn{font-weight:600!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+</head><body>
+<div class="demo" role="region" aria-label="Site">
+  <div class="in">
+    <span>The Asylum &middot; fine line tattoos in Lakeville, MN</span>
+    <a class="link" href="/">Back to the website</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="head">
+    <a href="/" aria-label="The Asylum home page"><img src="/assets/logo-black.png" alt="The Asylum" width="800" height="663"></a>
+    <div>
+      <h1>Find <em>your</em> tattoo</h1>
+    </div>
+  </header>
+  <p class="lede" id="lede">A few easy questions, about three minutes. Alisha reads every answer before she replies, so the more you share, the better your design.</p>
+  <div class="grid">
+    <main id="main"></main>
+    <aside class="side" id="side" aria-live="polite"></aside>
+  </div>
+</div>
+<div class="mbar" id="mbar" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var money=function(n){return '$'+Number(n).toLocaleString('en-US')};
+var EMAIL='asylum@theasylumink.com';
+/* Where the portfolio photos live (small versions; full size is one folder up). */
+var PHOTO_FOLDER='/assets/img/sm/';
+var FULL_FOLDER='/assets/img/';
+/* Inquiries are emailed through Web3Forms (same key as the contact form, filled in by build.py).
+   Client photos are stored in Vercel Blob through /api/upload (see api/upload.js).
+   Each inquiry also becomes an Airtable card through /api/inquiry (see api/inquiry.js). */
+var FORM_KEY='99a60d9d-b12d-4fb4-9698-efd55ea87664';
+var FORM_ENDPOINT='https://api.web3forms.com/submit';
+var UPLOAD_ENDPOINT='/api/upload';
+var AIRTABLE_ENDPOINT='/api/inquiry';
+var pic=function(id){return PHOTO_FOLDER+id+'.webp'};
+var HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+
+/* ---------- real Asylum data ---------- */
+var PK={ /* name, what it is, price, per person? */
+ midi:['Midi-Tattoo','Less than 2 inches with light detailing',250],
+ maxi:['Maxi-Tattoo','Less than 4 inches with moderate detailing',375],
+ baby:['Baby Beast Tattoo','Large piece, 6 inches with significant detailing',500],
+ mama:['Mama Beast Tattoo','Large piece, 8 inches with significant detailing',750],
+ big:['Big Beast Tattoo','Large piece, 10 inches with significant detailing',1000],
+ full:['Full Day Tattoo','Large piece, 12+ inches with significant detailing',1250],
+ bevy:['Bevy','Up to 3 tattoos, roughly 2 inches each, minimal detailing',400],
+ sleeve:['Sticker Sleeve','As many as fit in 5 hours, usually 5 to 10 tattoos',1250],
+ rod:['Ride or Die Posse','One midi-tattoo shared by two people',500],
+ rodmax:['Ride or Die Posse to the Max','One maxi-tattoo shared by two people',750],
+ posse:['Posse Package','One midi tattoo for 3 or 4 people',250,1],
+ gang:['Girl Gang 5+','One midi-tattoo for 5 or more people',250,1]
+};
+var TIER=['midi','maxi','baby','mama','big','full'];
+var SIZES=[
+ {id:'xs',label:'Under 2 in',ref:'About a quarter, up to a matchbook',inch:1.6,tier:0},
+ {id:'s',label:'2 to 4 in',ref:'About the size of a credit card',inch:3.4,tier:1},
+ {id:'m',label:'4 to 6 in',ref:'About the length of a phone',inch:6,tier:2},
+ {id:'l',label:'6 to 8 in',ref:'About a paperback book',inch:7.5,tier:3},
+ {id:'xl',label:'8 to 10 in',ref:'About a sheet of paper, wide',inch:9,tier:4},
+ {id:'xxl',label:'10 to 12 in',ref:'About a ruler',inch:11,tier:4},
+ {id:'full',label:'12 in and up',ref:'Half-sleeve and beyond',inch:13,tier:5}
+];
+var DETAIL=[
+ {id:'simple',label:'Simple lines',sub:'Outline only, airy and minimal'},
+ {id:'some',label:'Some detail',sub:'A little shading or texture'},
+ {id:'lots',label:'Lots of detail',sub:'Fine shading, many small parts'}
+];
+var THEMES=[
+ {id:'script',label:'Script and names'},{id:'florals',label:'Florals'},{id:'birth',label:'Birth flowers'},
+ {id:'tiny',label:'Tiny and simple'},{id:'creatures',label:'Wings and critters'},{id:'story',label:'Little stories'},
+ {id:'matching',label:'Matching'},{id:'sleeve',label:'Sticker sleeves'}
+];
+var MEMORIAL='Memorial';
+var INSP={
+ script:[['0174d0-0db3a56fd3','Delicate script down the spine'],['a67e75-7dc77bc1f5','Script reading "let them" on the forearm'],['a67e75-3323d56d88',"A child's name in their own handwriting"],['a67e75-a3d1b9de86',"Children's names in script on the forearm"],['0174d0-18e5294bea','Matching handwritten script on two forearms'],['a67e75-125a69a0c6','Matching name tattoos']],
+ florals:[['0174d0-a378fcc8d0','Poppies and wildflowers on the forearm'],['0174d0-62a5196bcf','Wildflower bouquet tied with a bow'],['0174d0-952a50d0db','Floral half-sleeve on the forearm'],['a67e75-98662d75b9','Poppy bouquet on the shoulder'],['0174d0-f3113b6465','Lily across the shoulder blade'],['a67e75-7a09168865','Peony forearm piece'],['0174d0-22cda00094','Single-stem flower on the forearm'],['0174d0-0a43aad8d2','Willow branch across the shoulder']],
+ birth:[['0174d0-46d0b0c3bc','Matching birth-month bouquets'],['0174d0-feb4026202','Birth-month bouquet inside a circle'],['0174d0-f7d232e89c','Floral bouquet on the forearm']],
+ tiny:[['0174d0-e1c9363f58','Small sun on the wrist'],['0174d0-26ae577f12','Mountain range on the wrist'],['0174d0-7fad389bbf','Bee on the upper arm'],['0174d0-dd3769a9b8','Tiny paper crane on the shoulder blade'],['a67e75-38760e2905','Matching tiny bows'],['0174d0-37bc05fb3b','Tiny matching hearts']],
+ creatures:[['0174d0-a5748df640','Luna moth on the forearm'],['0174d0-cdd5cadc6d','Dragonfly on the forearm'],['0174d0-eb1b94eff0','Sleeping cat on the upper arm'],['0174d0-b6993b4195','Moth on the forearm']],
+ story:[['0174d0-c77b0fef0b','Cassette tape and flowers'],['0174d0-ba54ab1429','Lightbulb of wildflowers'],['0174d0-24e53f7d9a','Illustrated bottle on the forearm'],['a67e75-92c9c74f2e','Dagger wrapped in flowers'],['a67e75-fa3ed75168','Mirrored olive branches on the collarbones']],
+ matching:[['0174d0-903991abd3','Matching roses on two inner forearms'],['0174d0-4e916babab','Matching circular forests on three forearms'],['0174d0-f32bc5a3b3','Matching dragonflies'],['0174d0-ce7eb52230','Matching molecules']],
+ sleeve:[['0174d0-35ea7baaa2','Sticker sleeve down the arm'],['a67e75-8065a54690','Sticker sleeve with a spade, a door and florals'],['0174d0-dde57a121b','Small sticker-style pieces on the forearm']]
+};
+var PIC={};Object.keys(INSP).forEach(function(k){INSP[k].forEach(function(p){PIC[p[0]]=p[1]})});
+
+var NO_NOTE="The Asylum doesn't tattoo the sternum, chest, sides of ribs, stomach or feet.";
+var Z={
+ ear:{n:'Ear',s:'warn',note:'Ear tattoos fade quickly. Expect touch-ups.'},
+ behindear:{n:'Behind the ear',s:'ok',note:'Small and easy to hide with your hair down.'},
+ lip:{n:'Inner lip',s:'warn',note:'Inner lip tattoos can fade within weeks or months.'},
+ nape:{n:'Back of neck',s:'ok',note:'Easy to show off or cover with your hair.'},
+ collarbone:{n:'Collarbone',s:'ok',note:'Lovely for branches and script that follow the bone.'},
+ chest:{n:'Chest',s:'no'},sternum:{n:'Sternum',s:'no'},ribs:{n:'Side ribs',s:'no'},stomach:{n:'Stomach',s:'no'},foot:{n:'Foot',s:'no'},
+ hip:{n:'Hip',s:'ok',note:'Easy to keep private. Good for florals that curve.'},
+ shoulder:{n:'Shoulder',s:'ok',note:'Great for rounder designs and bouquets.'},
+ upperarm:{n:'Inner upper arm',s:'ok',note:'Tender but quick to heal. Good for script.'},
+ backarm:{n:'Back of upper arm',s:'ok',note:'A comfortable spot with room for florals.'},
+ forearm:{n:'Inner forearm',s:'ok',note:'The most requested spot at The Asylum. Easy to heal, easy to show off.'},
+ outerforearm:{n:'Outer forearm',s:'ok',note:'Comfortable and great for longer pieces.'},
+ wrist:{n:'Wrist',s:'ok',note:'Perfect for tiny pieces and matching sets.'},
+ hand:{n:'Hand',s:'warn',note:'Fine line on hands fades and blurs faster than anywhere else. Plan on touch-ups.'},
+ fingers:{n:'Fingers',s:'warn',note:'Finger tattoos often fade or spread within a year.'},
+ shoulderblade:{n:'Shoulder blade',s:'ok',note:'A flat, forgiving canvas for florals and lilies.'},
+ spine:{n:'Spine',s:'ok',note:'Script down the spine is a favorite. Expect a bit of sting.'},
+ lowerback:{n:'Lower back',s:'ok',note:'Sitting can rub it while it heals.'},
+ thigh:{n:'Front of thigh',s:'ok',note:'Lots of room for larger pieces.'},
+ backthigh:{n:'Back of thigh',s:'ok',note:'Lots of room, easy to keep private.'},
+ shin:{n:'Shin',s:'ok',note:'Thin skin over bone, so it stings a little more.'},
+ calf:{n:'Calf',s:'ok',note:'A good canvas for tall, narrow designs.'},
+ ankle:{n:'Ankle',s:'ok',note:'Great for tiny pieces. Socks and shoes can rub while it heals.'}
+};
+var PAIRED={ear:1,behindear:1,chest:1,ribs:1,hip:1,shoulder:1,upperarm:1,backarm:1,forearm:1,outerforearm:1,wrist:1,hand:1,fingers:1,shoulderblade:1,thigh:1,backthigh:1,shin:1,calf:1,ankle:1,foot:1};
+var GROUPS=[
+ ['Head and neck',['ear','behindear','lip','nape','collarbone']],
+ ['Arms and hands',['shoulder','upperarm','backarm','forearm','outerforearm','wrist','hand','fingers']],
+ ['Back',['shoulderblade','spine','lowerback']],
+ ['Legs',['hip','thigh','backthigh','shin','calf','ankle']],
+ ["Spots we don't tattoo",['chest','sternum','ribs','stomach','foot']]
+];
+/* [zone, shape, attrs, pair] pair l/r = viewer's left/right */
+var FRONT=[
+ ['ear','ellipse',{cx:89,cy:38,rx:4,ry:8},'l'],['ear','ellipse',{cx:131,cy:38,rx:4,ry:8},'r'],
+ ['collarbone','rect',{x:84,y:68,width:52,height:10,rx:5},''],
+ ['chest','rect',{x:79,y:81,width:23,height:28,rx:8},'l'],['chest','rect',{x:118,y:81,width:23,height:28,rx:8},'r'],
+ ['sternum','rect',{x:104,y:81,width:12,height:30,rx:5},''],
+ ['ribs','rect',{x:79,y:112,width:13,height:46,rx:6},'l'],['ribs','rect',{x:128,y:112,width:13,height:46,rx:6},'r'],
+ ['stomach','rect',{x:94,y:114,width:32,height:46,rx:8},''],
+ ['hip','rect',{x:80,y:162,width:28,height:22,rx:8},'l'],['hip','rect',{x:112,y:162,width:28,height:22,rx:8},'r'],
+ ['shoulder','ellipse',{cx:69,cy:80,rx:13,ry:11},'l'],['shoulder','ellipse',{cx:151,cy:80,rx:13,ry:11},'r'],
+ ['upperarm','rect',{x:53,y:93,width:18,height:56,rx:9},'l'],['upperarm','rect',{x:149,y:93,width:18,height:56,rx:9},'r'],
+ ['forearm','rect',{x:49,y:152,width:17,height:52,rx:8},'l'],['forearm','rect',{x:154,y:152,width:17,height:52,rx:8},'r'],
+ ['wrist','rect',{x:48,y:207,width:17,height:9,rx:4},'l'],['wrist','rect',{x:155,y:207,width:17,height:9,rx:4},'r'],
+ ['hand','ellipse',{cx:56,cy:228,rx:10,ry:10},'l'],['hand','ellipse',{cx:164,cy:228,rx:10,ry:10},'r'],
+ ['fingers','rect',{x:49,y:240,width:14,height:15,rx:5},'l'],['fingers','rect',{x:157,y:240,width:14,height:15,rx:5},'r'],
+ ['thigh','rect',{x:82,y:188,width:26,height:84,rx:12},'l'],['thigh','rect',{x:112,y:188,width:26,height:84,rx:12},'r'],
+ ['shin','rect',{x:84,y:278,width:22,height:74,rx:10},'l'],['shin','rect',{x:114,y:278,width:22,height:74,rx:10},'r'],
+ ['ankle','rect',{x:85,y:356,width:20,height:11,rx:5},'l'],['ankle','rect',{x:115,y:356,width:20,height:11,rx:5},'r'],
+ ['foot','ellipse',{cx:93,cy:381,rx:14,ry:9},'l'],['foot','ellipse',{cx:127,cy:381,rx:14,ry:9},'r']
+];
+var BACK=[
+ ['behindear','ellipse',{cx:89,cy:38,rx:4,ry:8},'l'],['behindear','ellipse',{cx:131,cy:38,rx:4,ry:8},'r'],
+ ['nape','rect',{x:100,y:56,width:20,height:12,rx:5},''],
+ ['shoulderblade','rect',{x:80,y:76,width:22,height:34,rx:9},'l'],['shoulderblade','rect',{x:118,y:76,width:22,height:34,rx:9},'r'],
+ ['spine','rect',{x:104,y:72,width:12,height:66,rx:5},''],
+ ['ribs','rect',{x:79,y:114,width:22,height:22,rx:6},'l'],['ribs','rect',{x:119,y:114,width:22,height:22,rx:6},'r'],
+ ['lowerback','rect',{x:80,y:141,width:60,height:20,rx:8},''],
+ ['shoulder','ellipse',{cx:69,cy:80,rx:13,ry:11},'l'],['shoulder','ellipse',{cx:151,cy:80,rx:13,ry:11},'r'],
+ ['backarm','rect',{x:53,y:93,width:18,height:56,rx:9},'l'],['backarm','rect',{x:149,y:93,width:18,height:56,rx:9},'r'],
+ ['outerforearm','rect',{x:49,y:152,width:17,height:52,rx:8},'l'],['outerforearm','rect',{x:154,y:152,width:17,height:52,rx:8},'r'],
+ ['wrist','rect',{x:48,y:207,width:17,height:9,rx:4},'l'],['wrist','rect',{x:155,y:207,width:17,height:9,rx:4},'r'],
+ ['hand','ellipse',{cx:56,cy:228,rx:10,ry:10},'l'],['hand','ellipse',{cx:164,cy:228,rx:10,ry:10},'r'],
+ ['fingers','rect',{x:49,y:240,width:14,height:15,rx:5},'l'],['fingers','rect',{x:157,y:240,width:14,height:15,rx:5},'r'],
+ ['backthigh','rect',{x:82,y:188,width:26,height:84,rx:12},'l'],['backthigh','rect',{x:112,y:188,width:26,height:84,rx:12},'r'],
+ ['calf','rect',{x:84,y:278,width:22,height:74,rx:10},'l'],['calf','rect',{x:114,y:278,width:22,height:74,rx:10},'r'],
+ ['ankle','rect',{x:85,y:356,width:20,height:11,rx:5},'l'],['ankle','rect',{x:115,y:356,width:20,height:11,rx:5},'r'],
+ ['foot','ellipse',{cx:93,cy:381,rx:14,ry:9},'l'],['foot','ellipse',{cx:127,cy:381,rx:14,ry:9},'r']
+];
+var TIMING=[{id:'asap',label:'As soon as I can',sub:'Next opening'},{id:'soon',label:'In the next 1 to 2 months',sub:'Some flexibility'},{id:'date',label:'I have a date in mind',sub:'A birthday, a trip, a girls weekend'},{id:'flex',label:"I'm flexible",sub:'Whenever works'}];
+var HEARD=['Instagram','TikTok','Google search','A friend or family member','Facebook','I saw someone\'s tattoo','Other'];
+
+/* ---------- state ---------- */
+function tattoo(){return {idea:'',themes:[],likes:[],uploads:[],zone:null,side:null,size:null,inches:'',detail:null,tab:null}}
+function blank(){return {who:null,groupCount:3,groupSame:null,count:1,tattoos:[tattoo()],color:'bw',first:null,timing:null,date:'',notes:'',fn:'',ln:'',email:'',phone:'',heard:'',adult:false,woman:false,policy:false,step:0,mapView:'front',err:'',sent:false,sample:false}}
+function sample(){
+  var s=blank();
+  s.sample=true;s.who='solo';s.count=2;
+  s.tattoos=[
+   {idea:'My kids\' names, Mae and Theo, in a soft cursive with a tiny heart between them. Inner right forearm, running toward my wrist, about 3 inches long.',themes:['script'],likes:['a67e75-a3d1b9de86','a67e75-7dc77bc1f5'],uploads:[],zone:'forearm',side:'R',size:'s',inches:'3',detail:'simple',tab:'script'},
+   {idea:'A little birth flower bouquet for the kids: larkspur for July and marigold for October, tied with a thin bow. Left shoulder blade.',themes:['birth','florals'],likes:['0174d0-46d0b0c3bc','0174d0-62a5196bcf'],uploads:[],zone:'shoulderblade',side:'L',size:'xs',inches:'',detail:'some',tab:'birth'}
+  ];
+  s.first=false;s.timing='soon';s.notes='Bringing my sister as my support person, if that\'s okay.';
+  s.fn='Sam';s.ln='Example';s.email='sam@example.com';s.phone='(612) 555-0142';s.heard='Instagram';s.adult=true;s.woman=true;s.policy=true;
+  return s;
+}
+var S=blank();var VIEW='client';
+
+/* ---------- steps ---------- */
+function isSleeve(){return S.who==='solo'&&S.count==='sleeve'}
+function nT(){return S.who==='group'?1:(isSleeve()?1:S.count)}
+function syncT(){var n=nT();while(S.tattoos.length<n)S.tattoos.push(tattoo());if(S.tattoos.length>n)S.tattoos.length=n}
+function steps(){
+  var a=[{k:'who',sec:'Getting started'}];
+  if(S.who){
+    var n=nT();
+    for(var i=0;i<n;i++){
+      var sec=n>1?'Tattoo '+(i+1)+' of '+n:(S.who==='group'?'Your group tattoo':isSleeve()?'Your sticker sleeve':'Your tattoo');
+      a.push({k:'idea',i:i,sec:sec},{k:'look',i:i,sec:sec},{k:'spot',i:i,sec:sec});
+      if(!isSleeve())a.push({k:'size',i:i,sec:sec});
+    }
+    a.push({k:'details',sec:'A few details'},{k:'match',sec:'Your match'},{k:'send',sec:'Send to Alisha'});
+  }
+  return a;
+}
+
+/* ---------- package matching ---------- */
+function tierOf(t){
+  var sz=SIZES.find(function(x){return x.id===t.size});if(!sz)return null;
+  var tr=sz.tier,bump=false;
+  if(t.detail==='lots'&&tr<=1){tr+=1;bump=true}
+  return {tier:tr,bump:bump};
+}
+function match(){
+  var out={lines:[],total:null,label:null,per:null,flags:[],ready:false,bundle:false};
+  var F=out.flags;
+  if(!S.who)return out;
+  var T=S.tattoos;
+  if(S.who==='group'){
+    var t=T[0],tt=tierOf(t),n=S.groupCount;
+    if(!tt)return out;
+    out.ready=true;out.bundle=true;
+    if(S.groupSame===false){
+      out.label='Group, different designs';out.per=250;out.total=250*n;
+      out.lines.push({n:n+' people, each with their own design',d:'Each person is quoted on her own design, starting at the Midi price',a:'from '+money(250)+' each'});
+      F.push({l:'warn',t:'Different designs for each person',d:'Group packages cover one shared design. Quote each person separately.'});
+    }else if(n===2&&tt.tier<=1){
+      var k=tt.tier===0?'rod':'rodmax';out.label=PK[k][0];out.total=PK[k][2];
+      out.lines.push({n:PK[k][0],d:PK[k][1],a:money(PK[k][2])});
+    }else if(n>=3&&tt.tier===0){
+      var k2=n>=5?'gang':'posse';out.label=PK[k2][0];out.per=250;out.total=250*n;
+      out.lines.push({n:PK[k2][0],d:PK[k2][1],a:money(250)+' x '+n});
+    }else{
+      var kk=TIER[tt.tier];out.label=PK[kk][0]+' for each person';out.per=PK[kk][2];out.total=PK[kk][2]*n;
+      out.lines.push({n:PK[kk][0]+', '+n+' times',d:'Group packages are for tattoos under '+(n===2?'4':'2')+' inches, so each person is priced on her own',a:money(PK[kk][2])+' x '+n});
+      F.push({l:'warn',t:'Too big for a group package',d:'Group size is '+n+' and the design is '+SIZES.find(function(x){return x.id===t.size}).label+'. Confirm pricing or suggest going smaller.'});
+    }
+    if(n>=5&&t.detail==='lots')F.push({l:'warn',t:'Detailed design for a big group',d:'Girl Gang tattoos should be minimally detailed.'});
+    F.push({l:'info',t:'Group of '+n,d:'One person is booking for everyone. Collect each person\'s name before the appointment.'});
+  }else if(isSleeve()){
+    out.ready=!!T[0].zone;out.bundle=true;out.label=PK.sleeve[0];out.total=PK.sleeve[2];
+    out.lines.push({n:PK.sleeve[0],d:PK.sleeve[1],a:money(PK.sleeve[2])});
+  }else{
+    var tiers=T.map(tierOf);
+    if(tiers.some(function(x){return !x}))return out;
+    out.ready=true;
+    var allSmall=T.length>1&&tiers.every(function(x){return x.tier===0})&&T.every(function(t){return t.detail!=='lots'});
+    if(allSmall){
+      out.bundle=true;out.label=PK.bevy[0];out.total=PK.bevy[2];
+      out.lines.push({n:PK.bevy[0]+' ('+T.length+' tattoos)',d:PK.bevy[1],a:money(PK.bevy[2])});
+      var sep=T.length*250;if(sep>PK.bevy[2])out.save=sep-PK.bevy[2];
+    }else{
+      var sum=0;
+      T.forEach(function(t,i){var k=TIER[tiers[i].tier];sum+=PK[k][2];out.lines.push({n:(T.length>1?'Tattoo '+(i+1)+': ':'')+PK[k][0],d:PK[k][1],a:money(PK[k][2])})});
+      out.total=sum;out.label=T.length>1?T.length+' tattoos':PK[TIER[tiers[0].tier]][0];
+    }
+    T.forEach(function(t,i){var tr=tiers[i],lab=T.length>1?'Tattoo '+(i+1)+': ':'';
+      if(tr.bump)F.push({l:'warn',t:lab+'Lots of detail at a small size',d:'Moved up one package. Alisha may suggest going a little bigger so the lines hold up.'});
+      if(t.detail==='simple'&&tr.tier>=2)F.push({l:'info',t:lab+'Big but simple',d:'Large pieces are priced for significant detail. You may want to quote this lower.'});
+    });
+  }
+  T.forEach(function(t,i){var lab=T.length>1?'Tattoo '+(i+1)+': ':'';
+    if(t.zone&&Z[t.zone].s==='warn')F.push({l:'warn',t:lab+Z[t.zone].n,d:Z[t.zone].note+' The client has seen this note.'});
+    if(t.zone&&Z[t.zone].s==='no')F.push({l:'warn',t:lab+'Placement you don\'t do',d:Z[t.zone].n});
+    if(!t.uploads.length&&!t.likes.length)F.push({l:'info',t:lab+'No inspiration picked',d:'Ask for a photo or two.'});
+  });
+  if(S.color==='color')F.push({l:'warn',t:'Was hoping for color',d:'Client saw the black-and-grey-only note. Worth a quick word in your reply.'});
+  if(S.first===true)F.push({l:'info',t:'First tattoo',d:'Send what to expect and the prep guide up front.'});
+  if(S.timing==='asap')F.push({l:'info',t:'Wants the next opening',d:'Offer your soonest date.'});
+  if(S.timing==='date'&&S.date)F.push({l:'info',t:'Has a date in mind',d:fmtDate(S.date)});
+  return out;
+}
+function fmtDate(d){try{var x=new Date(d+'T12:00:00');return x.toLocaleDateString('en-US',{weekday:'short',month:'long',day:'numeric',year:'numeric'})}catch(e){return d}}
+function placeLabel(t){if(!t.zone)return '';var z=Z[t.zone];return (PAIRED[t.zone]&&t.side?(t.side==='L'?'Left ':'Right ')+z.n.charAt(0).toLowerCase()+z.n.slice(1):z.n)}
+function sizeLabel(t){var s=SIZES.find(function(x){return x.id===t.size});if(isSleeve())return 'Sticker sleeve';if(!s)return '';return s.label+(t.inches?' (about '+esc(t.inches)+' in)':'')}
+
+/* ---------- step views ---------- */
+function opt(act,v,cur,label,sub,extra){return '<button class="opt'+(extra||'')+'" data-act="'+act+'" data-v="'+v+'" aria-pressed="'+(cur===v)+'">'+label+(sub?'<span>'+sub+'</span>':'')+'</button>'}
+function vWho(){
+  var h='<h2>Who\'s getting <em>tattooed?</em></h2><p class="hint">Just you, or you and your people. Group sessions are some of our favorite days.</p>'+
+   '<div class="opts">'+opt('who','solo',S.who,'<span class="ic">&#9824;</span>Just me','A tattoo, or a few, for you','  big')+opt('who','group',S.who,'<span class="ic">&#9824;&#9824;</span>Me and my people','Bestie, sister, mom, or the whole girl gang',' big')+'</div>';
+  if(S.who==='solo'){
+    h+='<span class="lbl">How many tattoos this visit?</span><div class="opts">'+
+     opt('count','1',String(S.count),'One','')+opt('count','2',String(S.count),'Two','')+opt('count','3',String(S.count),'Three','')+opt('count','sleeve',String(S.count),'A sticker sleeve','Lots of little ones, 5 to 10')+'</div>';
+    if(S.count!==1&&S.count!=='sleeve')h+='<div class="note info"><div>Up to 3 tattoos at about 2 inches or less, with minimal detail, can be booked together as a <strong>Bevy for $400</strong>. We\'ll check that for you.</div></div>';
+  }
+  if(S.who==='group'){
+    h+='<span class="lbl">How many people, including you?</span><div class="stepper"><button data-act="gc" data-v="-1" aria-label="One fewer person">&minus;</button><output id="gcout" aria-live="polite">'+S.groupCount+'</output><button data-act="gc" data-v="1" aria-label="One more person">+</button></div>'+
+     '<span class="lbl">Is everyone getting the same design?</span><div class="opts">'+opt('same','yes',S.groupSame===true?'yes':S.groupSame===false?'no':null,'Yes, matching','One design, shared')+opt('same','no',S.groupSame===true?'yes':S.groupSame===false?'no':null,'No, we each want our own','Different designs, same day')+'</div>'+
+     '<div class="note info"><div>You book for the whole group in one request. Every person needs to be 18 or older and identify as a woman.</div></div>';
+  }
+  return h+nav();
+}
+function vIdea(i){
+  var t=S.tattoos[i],grp=S.who==='group',sl=isSleeve();
+  var title=sl?'What should your sleeve <em>include?</em>':grp?(S.groupSame===false?'Tell us about each <em>design</em>':'Describe your group <em>tattoo</em>'):'What are you <em>picturing?</em>';
+  var ph=sl?'Florals, a little spade, my dog\'s paw print, a lemon, our family initials...':grp&&S.groupSame===false?'Me: a tiny sun on my wrist. My sister: a lemon. Mom: our initials in script...':'Names, flowers, a meaningful symbol. Where it goes and roughly how big helps too.';
+  return '<h2>'+title+'</h2><p class="hint">Rough is fine. Alisha reads this first and starts sketching from it.</p>'+
+   '<label class="lbl" for="idea'+i+'">Describe it in detail</label><textarea id="idea'+i+'" data-bind="idea" data-i="'+i+'" placeholder="'+esc(ph)+'">'+esc(t.idea)+'</textarea>'+
+   '<div class="example"><p class="x"><s>I want my kids\' names.</s></p><p><b>Better:</b> Addison and Lyla in a cursive font on my right inner arm, roughly 3 inches long. Name the flowers too, not just "flower bouquet."</p></div>'+
+   '<span class="lbl">What is it closest to? <small>Pick any</small></span><div class="chips">'+
+   THEMES.filter(function(x){return sl||x.id!=='sleeve'}).map(function(x){return '<button class="chip" data-act="theme" data-i="'+i+'" data-v="'+x.id+'" aria-pressed="'+(t.themes.indexOf(x.id)>-1)+'">'+x.label+'</button>'}).join('')+
+   '<button class="chip" data-act="theme" data-i="'+i+'" data-v="memorial" aria-pressed="'+(t.themes.indexOf('memorial')>-1)+'">'+MEMORIAL+'</button></div>'+
+   nav();
+}
+function vLook(i){
+  var t=S.tattoos[i];
+  var tab=t.tab||(t.themes.filter(function(x){return INSP[x]})[0])||(isSleeve()?'sleeve':S.who==='group'?'matching':'florals');
+  var tabs=THEMES.map(function(x){return '<button class="chip" data-act="tab" data-i="'+i+'" data-v="'+x.id+'" aria-pressed="'+(tab===x.id)+'">'+x.label+'</button>'}).join('');
+  var g=INSP[tab].map(function(p){var on=t.likes.indexOf(p[0])>-1;return '<button class="pc" data-act="like" data-i="'+i+'" data-v="'+p[0]+'" aria-pressed="'+on+'" aria-label="'+(on?'Remove ':'Save ')+esc(p[1])+'"><img src="'+pic(p[0])+'" alt="" loading="lazy" width="400" height="400"><span class="h">'+HEART+'</span></button>'}).join('');
+  var th=t.uploads.map(function(u,k){return '<div class="thumb"><img src="'+u.url+'" alt="Your photo '+(k+1)+'"><button data-act="rmup" data-i="'+i+'" data-v="'+k+'" aria-label="Remove photo '+(k+1)+'">&times;</button></div>'}).join('');
+  var col=i===0?'<span class="lbl">Color</span><div class="opts">'+opt('color','bw',S.color,'Black and grey is perfect','The classic Asylum look')+opt('color','color',S.color,'I was hoping for some color','')+'</div>'+
+    (S.color==='color'?'<div class="note warn"><div><b>The Asylum tattoos in black and grey only.</b>Alisha designs every piece to look beautiful without color, and she\'ll talk through how yours can too. You can still send your request.</div></div>':''):'';
+  return '<h2>Show us the <em>feel</em></h2><p class="hint">Tap the heart on any of Alisha\'s pieces that feel like you. Add your own photos too: screenshots, a font you love, a sketch.</p>'+
+   '<div class="tabs" role="group" aria-label="Portfolio themes">'+tabs+'</div><div class="gallery">'+g+'</div>'+
+   '<p class="count">'+(t.likes.length?t.likes.length+' saved from the portfolio':'Nothing saved yet')+'</p>'+
+   '<span class="lbl">Your own photos <small>Up to 4</small></span><label class="drop" for="up'+i+'">Add photos or screenshots<span>Tattoos you like, a handwriting sample, a font, a sketch</span></label><input id="up'+i+'" type="file" accept="image/*" multiple hidden data-change="up" data-i="'+i+'"><div class="thumbs">'+th+'</div>'+
+   col+nav();
+}
+function bodySvg(i){
+  var t=S.tattoos[i],list=S.mapView==='front'?FRONT:BACK;
+  var o='<svg viewBox="40 6 140 390" class="body" role="group" aria-label="Body outline, '+S.mapView+' view. Choose a spot."><defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#efe9e6"/><line x1="0" y1="0" x2="0" y2="5" stroke="#b9aeb4" stroke-width="1.4"/></pattern></defs>'+
+   '<circle cx="110" cy="34" r="21" class="sil"/><rect x="100" y="52" width="20" height="18" class="sil"/><rect x="76" y="66" width="68" height="120" rx="20" class="sil"/>';
+  list.forEach(function(z){
+    var id=z[0],a=z[2],pair=z[3],side='';
+    if(pair)side=S.mapView==='front'?(pair==='l'?'R':'L'):(pair==='l'?'L':'R');
+    var sel=t.zone===id&&(!pair||t.side===side);
+    var at=Object.keys(a).map(function(k){return k+'="'+a[k]+'"'}).join(' ');
+    var lab=(side?(side==='L'?'Left ':'Right ')+Z[id].n.toLowerCase():Z[id].n)+(Z[id].s==='no'?", we don't tattoo here":Z[id].s==='warn'?', fades faster':'');
+    o+='<'+z[1]+' '+at+' class="z '+Z[id].s+(sel?' sel':'')+'" data-act="zone" data-i="'+i+'" data-v="'+id+'|'+side+'" role="button" tabindex="0" aria-pressed="'+sel+'" aria-label="'+lab+'"><title>'+lab+'</title></'+z[1]+'>';
+  });
+  return o+'</svg>';
+}
+function vSpot(i){
+  var t=S.tattoos[i],z=t.zone?Z[t.zone]:null,info;
+  if(!z)info='<h3>Tap a spot</h3><p>Arms and legs are drawn as you see them in a mirror: tap the side you want. Or pick from the list.</p>';
+  else{
+    info='<h3>'+esc(placeLabel(t))+'</h3>'+(z.s==='no'?'':'<p>'+z.note+'</p>');
+    if(PAIRED[t.zone]&&z.s!=='no')info+='<div class="sides" role="group" aria-label="Which side">'+['L','R'].map(function(sd){return '<button class="chip" data-act="side" data-i="'+i+'" data-v="'+sd+'" aria-pressed="'+(t.side===sd)+'">'+(sd==='L'?'Left':'Right')+'</button>'}).join('')+'</div>';
+    if(z.s==='warn')info+='<div class="note warn"><div><b>Heads up: this spot fades faster.</b>You can still choose it. Alisha will talk it through with you.</div></div>';
+    if(z.s==='no')info+='<div class="note no"><div><b>We don\'t tattoo here.</b>'+NO_NOTE+' Forearm, upper arm, shoulder blade, spine and thigh are all lovely alternatives.</div></div>';
+  }
+  var sel='<select id="zsel'+i+'" data-change="zsel" data-i="'+i+'" aria-label="Pick a spot from the list"><option value="">Pick from a list…</option>'+GROUPS.map(function(g){return '<optgroup label="'+esc(g[0])+'">'+g[1].map(function(id){return '<option value="'+id+'"'+(t.zone===id?' selected':'')+(Z[id].s==='no'?' disabled':'')+'>'+Z[id].n+(Z[id].s==='warn'?' (fades faster)':'')+'</option>'}).join('')+'</optgroup>'}).join('')+'</select>';
+  return '<h2>Where should it <em>go?</em></h2><p class="hint">Not sure? Most first tattoos at The Asylum go on the inner forearm, wrist or shoulder blade.</p>'+
+   '<div class="mapwrap"><div class="mapcol"><div class="viewseg" role="group" aria-label="Body view"><button data-act="mapview" data-i="'+i+'" data-v="front" aria-pressed="'+(S.mapView==='front')+'">Front</button><button data-act="mapview" data-i="'+i+'" data-v="back" aria-pressed="'+(S.mapView==='back')+'">Back</button></div>'+bodySvg(i)+
+   '<div class="legend"><span><i style="background:var(--pink)"></i>Your pick</span><span><i style="background:#fff6e4"></i>Fades faster</span><span><i style="background:repeating-linear-gradient(45deg,#efe9e6 0 2px,#b9aeb4 2px 3px)"></i>Not offered</span></div></div>'+
+   '<div style="display:grid;gap:12px;min-width:0"><div class="zinfo" id="zinfo">'+info+'</div>'+sel+'</div></div>'+nav();
+}
+function vSize(i){
+  var t=S.tattoos[i];
+  var cards=SIZES.map(function(s){var w=Math.min(100,s.inch/13*100);return '<button class="sz" data-act="size" data-i="'+i+'" data-v="'+s.id+'" aria-pressed="'+(t.size===s.id)+'"><b>'+s.label+'</b><span>'+s.ref+'</span><span class="ruler" aria-hidden="true"><i style="width:'+w.toFixed(0)+'%"></i></span></button>'}).join('');
+  var det=DETAIL.map(function(d){return opt('detail',d.id,t.detail,d.label,d.sub).replace('data-act="detail"','data-act="detail" data-i="'+i+'"')}).join('');
+  return '<h2>How big, and how <em>detailed?</em></h2><p class="hint">Pricing at The Asylum goes by size and detail. Grab a ruler if you can. Alisha will confirm the exact fit.</p>'+
+   '<div class="sizes">'+cards+'</div>'+
+   '<div class="inline" style="margin-top:12px"><label for="in'+i+'" style="font-weight:700;font-size:14.5px">Know the exact size?</label><input id="in'+i+'" type="number" min="0.5" max="30" step="0.5" inputmode="decimal" data-bind="inches" data-i="'+i+'" value="'+esc(t.inches)+'" placeholder="3"><span style="color:var(--muted)">inches</span></div>'+
+   '<span class="lbl">Detail</span><div class="opts">'+det+'</div>'+nav();
+}
+function vDetails(){
+  return '<h2>A few <em>details</em></h2><p class="hint">These save a round of back-and-forth messages.</p>'+
+   '<span class="lbl">Is this your first tattoo?</span><div class="opts">'+opt('first','yes',S.first===true?'yes':S.first===false?'no':null,'Yes, my first','')+opt('first','no',S.first===true?'yes':S.first===false?'no':null,'No, I have others','')+'</div>'+
+   (S.first===true?'<div class="note info"><div>Welcome! Alisha will send you what to expect and how to prep. Bringing a support person is always okay.</div></div>':'')+
+   '<span class="lbl">When are you hoping to come in?</span><div class="opts">'+TIMING.map(function(x){return opt('timing',x.id,S.timing,x.label,x.sub)}).join('')+'</div>'+
+   (S.timing==='date'?'<label class="lbl" for="dt">Your date</label><input id="dt" type="date" data-bind="date" value="'+esc(S.date)+'">':'')+
+   '<label class="lbl" for="nt">Anything else you want noted? <small>Optional</small></label><textarea id="nt" data-bind="notes" style="min-height:90px" placeholder="A support person, a meaning behind it, anything Alisha should know">'+esc(S.notes)+'</textarea>'+nav();
+}
+function vMatch(){
+  var m=match();
+  if(!m.ready)return '<h2>Almost there</h2><p class="hint">Pick a size for each tattoo and we\'ll match you to a package.</p>'+nav();
+  var price=m.per&&S.who==='group'?money(m.per)+'<small style="font-size:.5em;color:var(--on-ink)"> per person</small>':money(m.total);
+  var h='<h2>Here\'s your <em>match</em></h2><p class="hint">Based on your answers. Alisha confirms the final price when she replies.</p>'+
+   '<div class="match"><div class="match-h"><small>Sounds like</small><strong>'+esc(m.label)+'</strong><div class="price">'+price+'</div>'+(m.per&&S.who==='group'?'<small style="color:var(--on-ink);letter-spacing:0;text-transform:none;font-weight:600">'+money(m.total)+' for '+S.groupCount+' people</small>':'')+'</div>'+
+   '<div class="match-b">'+m.lines.map(function(l){return '<div class="li"><div><b>'+esc(l.n)+'</b><span>'+esc(l.d)+'</span></div><div class="amt">'+l.a+'</div></div>'}).join('')+'</div></div>';
+  if(m.save)h+='<div class="note info"><div>Booking these together as a Bevy saves '+money(m.save)+' compared with booking them one at a time.</div></div>';
+  if(m.bundle)h+='<div class="note warn"><div><b>Only request tattoos you know you want.</b>If you book a bundle and decide on fewer tattoos at your appointment, you\'re still responsible for the bundle price.</div></div>';
+  h+='<p class="fine">You\'ll book with a non-refundable deposit once Alisha replies. You can reschedule once with 72+ hours\' notice. <a href="https://www.theasylumink.com/faqs#deposits" target="_blank" rel="noopener">Deposit policy</a> &middot; <a href="https://www.theasylumink.com/servicesandpricing" target="_blank" rel="noopener">All prices</a></p>';
+  return h+nav('Looks good');
+}
+function vSend(){
+  return '<h2>Where should Alisha <em>reply?</em></h2><p class="hint">She answers every inquiry personally, usually by email.</p>'+
+   '<div class="two"><div><label class="lbl" for="fn">First name</label><input id="fn" type="text" autocomplete="given-name" data-bind="fn" value="'+esc(S.fn)+'"></div><div><label class="lbl" for="ln">Last name</label><input id="ln" type="text" autocomplete="family-name" data-bind="ln" value="'+esc(S.ln)+'"></div>'+
+   '<div><label class="lbl" for="em">Email</label><input id="em" type="email" autocomplete="email" data-bind="email" value="'+esc(S.email)+'"></div><div><label class="lbl" for="ph">Phone</label><input id="ph" type="tel" autocomplete="tel" data-bind="phone" value="'+esc(S.phone)+'"></div></div>'+
+   '<label class="lbl" for="hd">How did you hear about The Asylum?</label><select id="hd" data-change="heard"><option value="">Choose one</option>'+HEARD.map(function(h){return '<option'+(S.heard===h?' selected':'')+'>'+esc(h)+'</option>'}).join('')+'</select>'+
+   '<label class="check"><input type="checkbox" id="c1" data-change="adult" '+(S.adult?'checked':'')+'><span>'+(S.who==='group'?'Everyone getting tattooed is 18 or older.':'I am 18 or older.')+'</span></label>'+
+   '<label class="check"><input type="checkbox" id="c2" data-change="woman" '+(S.woman?'checked':'')+'><span>'+(S.who==='group'?'Everyone getting tattooed identifies as a woman.':'I identify as a woman.')+' <span style="color:var(--muted)">The Asylum is a women-only studio.</span></span></label>'+
+   '<label class="check"><input type="checkbox" id="c3" data-change="policy" '+(S.policy?'checked':'')+'><span>I\'ve read <a href="https://www.theasylumink.com/faqs" target="_blank" rel="noopener">Before You Book</a> and the deposit policy.</span></label>'+
+   '<p class="err" id="err">'+esc(S.err)+'</p>'+
+   '<div class="row"><button class="btn" data-act="back">Back</button><button class="btn pink" data-act="submit">Send to Alisha</button></div>';
+}
+function vDone(){
+  return '<div class="done"><div class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Sent. <em>Thank you, '+esc(S.fn||'friend')+'.</em></h2>'+
+   '<p class="hint">Alisha has your ideas, your favorite pieces and your photos. Here\'s what happens next:</p>'+
+   '<ol class="steps3"><li><span>Alisha reads your inquiry and replies to <b>'+esc(S.email)+'</b>, usually within a few days.</span></li><li><span>She confirms the design, size and price.</span></li><li><span>You book your date on Square with a non-refundable deposit.</span></li></ol>'+
+   (S.photoFail?'<div class="note warn" style="margin-top:20px"><div><b>Your photos didn\'t come through.</b>Everything else was sent. When Alisha replies, just reply back with your photos attached.</div></div>':'')+
+   '<div class="row"><button class="btn" data-act="reset">Start a new inquiry</button><a class="btn pink" href="/">Back to the website</a></div></div>';
+}
+function nav(nextLabel){
+  var st=steps(),i=S.step;
+  return '<p class="err" id="err">'+esc(S.err)+'</p><div class="row">'+(i>0?'<button class="btn" data-act="back">Back</button>':'<span></span>')+
+   (i<st.length-1?'<button class="btn pink" data-act="next">'+(nextLabel||'Next')+'</button>':'')+'</div>';
+}
+
+/* ---------- validation ---------- */
+function check(){
+  var s=steps()[S.step],t=s.i!=null?S.tattoos[s.i]:null;
+  if(s.k==='who'){if(!S.who)return 'Choose just you, or you and your people.';if(S.who==='group'&&S.groupSame===null)return 'Let us know if everyone is getting the same design.'}
+  if(s.k==='idea'&&t.idea.trim().length<12)return 'Add a few words about your idea so Alisha can start sketching.';
+  if(s.k==='look'&&!t.likes.length&&!t.uploads.length)return 'Save at least one piece you like, or add a photo. It\'s the fastest way for Alisha to see your style.';
+  if(s.k==='spot'){if(!t.zone)return 'Choose where you want it.';if(Z[t.zone].s==='no')return NO_NOTE+' Please choose another spot.';if(PAIRED[t.zone]&&!t.side)return 'Choose left or right.'}
+  if(s.k==='size'){if(!t.size)return 'Choose a size.';if(!t.detail)return 'Choose how detailed it is.'}
+  if(s.k==='details'){if(S.first===null)return 'Let us know if this is your first tattoo.';if(!S.timing)return 'Choose when you\'re hoping to come in.'}
+  return '';
+}
+function checkSend(){
+  if(!S.fn.trim()||!S.ln.trim())return 'Add your first and last name.';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.email))return 'Enter an email address Alisha can reply to.';
+  if(S.phone.replace(/\D/g,'').length<10)return 'Add a phone number with area code.';
+  if(!S.heard)return 'Tell us how you heard about The Asylum.';
+  if(!S.adult)return 'Confirm the 18+ age policy to continue.';
+  if(!S.woman)return 'The Asylum only tattoos those who identify as women.';
+  if(!S.policy)return 'Please read Before You Book and the deposit policy first.';
+  return '';
+}
+
+/* ---------- side plan + phone bar ---------- */
+function sidePlan(){
+  var m=match(),em='<span class="empty">Not yet</span>';
+  var f=function(k,v){return '<div class="f"><dt>'+k+'</dt><dd>'+(v||em)+'</dd></div>'};
+  var price=m.ready?(m.per&&S.who==='group'?money(m.per)+' <small style="font-size:14px">each</small>':money(m.total)):'';
+  var who=S.who==='group'?S.groupCount+' people'+(S.groupSame===false?', own designs':S.groupSame?', matching':''):S.who==='solo'?(isSleeve()?'Just me, sticker sleeve':'Just me, '+S.count+' tattoo'+(S.count>1?'s':'')):'';
+  var tt=S.who?S.tattoos.map(function(t,i){
+    var bits=[placeLabel(t),sizeLabel(t),t.detail?DETAIL.find(function(d){return d.id===t.detail}).label:''].filter(Boolean).join(' &middot; ');
+    var pics=t.likes.slice(0,5).map(function(id){return '<img src="'+pic(id)+'" alt="">'}).join('')+t.uploads.slice(0,3).map(function(u){return '<img src="'+u.url+'" alt="">'}).join('');
+    return f(S.tattoos.length>1?'Tattoo '+(i+1):'Tattoo',(t.idea?'<span class="tn">'+esc(t.idea.length>70?t.idea.slice(0,68)+'…':t.idea)+'</span><br>':'')+(bits?'<small>'+bits+'</small>':'')+(pics?'<div class="mini">'+pics+'</div>':''));
+  }).join(''):f('Tattoo','');
+  return '<div class="plan"><div class="plan-h"><small>Your tattoo</small><strong>'+(m.ready?esc(m.label):'Taking shape')+'</strong>'+(price?'<div class="p">'+price+'</div>':'<div style="color:var(--muted);font-size:14px">Your package appears once you pick a size.</div>')+'</div><dl>'+
+   f('Who',who)+tt+f('When',S.timing?TIMING.find(function(x){return x.id===S.timing}).label:'')+'</dl></div>';
+}
+function mbar(){
+  var m=match();
+  return '<div><small>Your match</small><strong>'+(m.ready?esc(m.label):'Taking shape')+'</strong>'+(m.ready?'':'<small style="display:block;margin-top:2px">Your package appears once you pick a size.</small>')+'</div><div class="p">'+(m.ready?(m.per&&S.who==='group'?money(m.per)+'/ea':money(m.total)):'')+'</div>';
+}
+
+/* ---------- Alisha's email ---------- */
+function emailView(){
+  var m=match(),nm=(S.fn+' '+S.ln).trim()||'(no name yet)';
+  var first=S.tattoos[0];
+  var subj='Tattoo inquiry: '+(m.ready?m.label:'in progress')+' · '+nm+(first&&first.zone?' · '+placeLabel(first).toLowerCase():'');
+  var flags=m.flags.length?m.flags.map(function(x){return '<div class="flag '+x.l+'"><i aria-hidden="true">'+(x.l==='warn'?'!':'i')+'</i><div><b>'+esc(x.t)+'</b><small>'+esc(x.d)+'</small></div></div>'}).join(''):'<p style="margin:0;color:var(--muted)">Nothing unusual. A straightforward booking.</p>';
+  var tt=S.tattoos.map(function(t,i){
+    var refs=t.likes.map(function(id){return '<img src="'+pic(id)+'" alt="'+esc(PIC[id]||'')+'" title="'+esc(PIC[id]||'')+'">'}).join('');
+    var ups=t.uploads.map(function(u,k){return '<img src="'+u.url+'" alt="Client photo '+(k+1)+'">'}).join('');
+    var th=t.themes.map(function(x){var f=THEMES.find(function(y){return y.id===x});return f?f.label:MEMORIAL}).join(', ');
+    return '<div class="tt"><h4>'+(S.tattoos.length>1?'Tattoo '+(i+1):S.who==='group'?'Group tattoo':isSleeve()?'Sticker sleeve':'The tattoo')+'</h4>'+
+     (t.idea?'<blockquote>'+esc(t.idea)+'</blockquote>':'')+
+     '<dl class="kv"><dt>Placement</dt><dd>'+(esc(placeLabel(t))||'—')+(t.zone&&Z[t.zone].s==='warn'?' <b style="color:var(--warn-ink)">(fades faster)</b>':'')+'</dd>'+
+     '<dt>Size</dt><dd>'+(sizeLabel(t)||'—')+'</dd>'+(isSleeve()?'':'<dt>Detail</dt><dd>'+(t.detail?DETAIL.find(function(d){return d.id===t.detail}).label:'—')+'</dd>')+
+     (th?'<dt>Themes</dt><dd>'+esc(th)+'</dd>':'')+
+     '<dt>Liked from your portfolio</dt><dd>'+(refs?'<div class="refs">'+refs+'</div>':'None')+'</dd>'+
+     '<dt>Their photos</dt><dd>'+(ups?'<div class="refs">'+ups+'</div><small style="color:var(--muted)">In the live version these arrive as links to full-size photos.</small>':'None uploaded')+'</dd></dl></div>';
+  }).join('');
+  var who=S.who==='group'?'Group of '+S.groupCount+(S.groupSame===false?', each with her own design':', one shared design'):isSleeve()?'Solo, sticker sleeve':'Solo, '+S.count+' tattoo'+(S.count>1?'s':'');
+  return '<div class="mail" aria-label="Email preview"><div class="mail-meta">'+
+   '<div><span>From</span><b>The Asylum Tattoo Finder</b></div><div><span>To</span><b>'+EMAIL+'</b></div>'+
+   '<div><span>Reply-to</span><b>'+esc(S.email||'(client email)')+'</b></div><div><span>Subject</span><b>'+esc(subj)+'</b></div></div>'+
+   '<div class="mail-body">'+
+   '<section><h3>Suggested package</h3>'+(m.ready?'<div class="pk"><strong>'+esc(m.label)+'</strong><span class="p">'+(m.per&&S.who==='group'?money(m.per)+' each, '+money(m.total)+' total':money(m.total))+'</span></div>'+(m.lines.length>1?'<div style="margin-top:8px;font-size:14px;color:var(--muted)">'+m.lines.map(function(l){return esc(l.n)+': '+l.a}).join(' &middot; ')+'</div>':''):'<p style="margin:0;color:var(--muted)">Not enough answers yet.</p>')+'</section>'+
+   '<section><h3>Worth knowing</h3><div class="flags">'+flags+'</div></section>'+
+   '<section><h3>Client</h3><dl class="kv"><dt>Name</dt><dd>'+esc(nm)+'</dd><dt>Email</dt><dd>'+esc(S.email||'—')+'</dd><dt>Phone</dt><dd>'+esc(S.phone||'—')+'</dd><dt>Booking</dt><dd>'+esc(who)+'</dd>'+
+   '<dt>First tattoo</dt><dd>'+(S.first===null?'—':S.first?'Yes':'No')+'</dd><dt>Color</dt><dd>'+(S.color==='color'?'Was hoping for color':'Black and grey')+'</dd>'+
+   '<dt>Timing</dt><dd>'+(S.timing?TIMING.find(function(x){return x.id===S.timing}).label+(S.timing==='date'&&S.date?': '+fmtDate(S.date):''):'—')+'</dd>'+
+   '<dt>Heard about us</dt><dd>'+esc(S.heard||'—')+'</dd>'+(S.notes?'<dt>Notes</dt><dd>'+esc(S.notes)+'</dd>':'')+
+   '<dt>Confirmed</dt><dd>'+[S.adult?'18+':'',S.woman?'Identifies as a woman':'',S.policy?'Read policies':''].filter(Boolean).join(' &middot; ')+'</dd></dl></section>'+
+   '<section>'+tt+'</section></div></div>';
+}
+
+/* ---------- render ---------- */
+function render(){
+  syncT();
+  var main=$('#main');
+  if(VIEW==='email'){
+    $('#lede').textContent='This is the email Alisha receives the moment a client taps Send. Everything she needs to reply, in one place.';
+    main.innerHTML='<h2 style="margin-top:4px">What Alisha <em>gets</em></h2>'+emailView()+'<div class="row"><button class="btn" data-act="view" data-v="client">Back to the client view</button></div>';
+  }else{
+    $('#lede').textContent='A few easy questions, about three minutes. Alisha reads every answer before she replies, so the more you share, the better your design.';
+    if(S.sent){main.innerHTML='<section class="card">'+vDone()+'</section>'}
+    else{
+      var st=steps();if(S.step>=st.length)S.step=st.length-1;var s=st[S.step];
+      var body=s.k==='who'?vWho():s.k==='idea'?vIdea(s.i):s.k==='look'?vLook(s.i):s.k==='spot'?vSpot(s.i):s.k==='size'?vSize(s.i):s.k==='details'?vDetails():s.k==='match'?vMatch():vSend();
+      var pct=S.who?Math.round((S.step+1)/st.length*100):6;
+      main.innerHTML='<section class="card"><div class="prog"><strong>'+esc(s.sec)+'</strong><span>'+(S.who?'Step '+(S.step+1)+' of '+st.length:'About 3 minutes')+'</span></div><div class="bar"><i style="width:'+pct+'%"></i></div>'+body+'</section>';
+    }
+  }
+  renderSide();
+}
+function renderSide(){$('#side').innerHTML=sidePlan();$('#mbar').innerHTML=mbar();$('#mbar').hidden=VIEW==='email'}
+function go(n){S.step=n;S.err='';render();try{$('#main').scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}}
+function T(i){return S.tattoos[+i]}
+
+var H={
+ view:function(v){VIEW=v;render();window.scrollTo({top:0})},
+ reset:function(){S=blank();VIEW='client';render()},
+ example:function(){S=sample();VIEW='client';render()},
+ next:function(){var e=check();if(e){S.err=e;var el=$('#err');if(el){el.textContent=e;el.scrollIntoView({block:'nearest'})}return}go(S.step+1)},
+ back:function(){go(Math.max(0,S.step-1))},
+ who:function(v){S.who=v;if(v==='group'&&S.groupSame===null)S.groupSame=true;S.err='';render()},
+ count:function(v){S.count=v==='sleeve'?'sleeve':+v;render()},
+ gc:function(v){S.groupCount=Math.max(2,Math.min(20,S.groupCount+ +v));render()},
+ same:function(v){S.groupSame=v==='yes';render()},
+ theme:function(v,el){var t=T(el.dataset.i),k=t.themes.indexOf(v);if(k>-1)t.themes.splice(k,1);else{t.themes.push(v);if(INSP[v])t.tab=v}render()},
+ tab:function(v,el){T(el.dataset.i).tab=v;render()},
+ like:function(v,el){var t=T(el.dataset.i),k=t.likes.indexOf(v);if(k>-1)t.likes.splice(k,1);else t.likes.push(v);S.err='';render()},
+ rmup:function(v,el){var t=T(el.dataset.i),u=t.uploads.splice(+v,1)[0];try{URL.revokeObjectURL(u.url)}catch(e){}render()},
+ color:function(v){S.color=v;render()},
+ mapview:function(v){S.mapView=v;render()},
+ zone:function(v,el){var t=T(el.dataset.i),p=v.split('|');t.zone=p[0];t.side=p[1]||null;S.err='';render()},
+ side:function(v,el){T(el.dataset.i).side=v;render()},
+ size:function(v,el){T(el.dataset.i).size=v;S.err='';render()},
+ detail:function(v,el){T(el.dataset.i).detail=v;S.err='';render()},
+ first:function(v){S.first=v==='yes';render()},
+ timing:function(v){S.timing=v;render()},
+ submit:function(v,el){
+   if(S.sending)return;
+   var e=checkSend();if(e){S.err=e;$('#err').textContent=e;return}
+   S.err='';S.sending=true;$('#err').textContent='';
+   el.disabled=true;el.textContent='Sending…';
+   sendInquiry().then(function(){S.sending=false;S.sent=true;render();window.scrollTo({top:0})},function(){
+     S.sending=false;el.disabled=false;el.textContent='Send to Alisha';
+     $('#err').innerHTML='Your inquiry didn\'t send. Please try again in a minute, or email <a href="mailto:'+EMAIL+'">'+EMAIL+'</a>.';
+   });
+ }
+};
+
+/* ---------- sending ---------- */
+/* Shrink a photo to at most 1800px on its longest side (JPEG) so it uploads fast on a phone. */
+function shrink(file){
+  return new Promise(function(ok){
+    var img=new Image(),u=URL.createObjectURL(file);
+    img.onload=function(){
+      var max=1800,w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,max/Math.max(w,h));
+      var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+      var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob(function(b){ok(b||file)},'image/jpeg',0.85);
+    };
+    img.onerror=function(){URL.revokeObjectURL(u);ok(file)};
+    img.src=u;
+  });
+}
+function uploadOne(file){
+  return shrink(file).then(function(b){
+    if(b.size>4*1024*1024)throw new Error('too big');
+    return fetch(UPLOAD_ENDPOINT,{method:'POST',headers:{'Content-Type':b.type||'image/jpeg'},body:b});
+  }).then(function(r){if(!r.ok)throw new Error('upload '+r.status);return r.json()}).then(function(j){if(!j.url)throw new Error('no url');return j.url});
+}
+/* Upload every client photo. A failed photo never blocks the inquiry: the email says so instead. */
+function uploadAll(){
+  var jobs=[];
+  S.tattoos.forEach(function(t){t.uploads.forEach(function(u){
+    if(u.link||!u.file)return;
+    jobs.push(uploadOne(u.file).then(function(url){u.link=url},function(){u.failed=true}));
+  })});
+  return Promise.all(jobs);
+}
+function plainEmail(){
+  var m=match(),L=[],nm=(S.fn+' '+S.ln).trim(),origin=location.origin;
+  var line=function(k,v){if(v)L.push(k+': '+v)};
+  L.push('SUGGESTED PACKAGE');
+  L.push(m.ready?m.label+', '+(m.per&&S.who==='group'?money(m.per)+' each, '+money(m.total)+' total':money(m.total)):'Not matched');
+  m.lines.forEach(function(l){L.push('  - '+l.n+': '+l.a.replace(/&nbsp;/g,' '))});
+  L.push('','WORTH KNOWING');
+  if(m.flags.length)m.flags.forEach(function(f){L.push((f.l==='warn'?'(!) ':'(i) ')+f.t+'. '+f.d)});else L.push('Nothing unusual. A straightforward booking.');
+  if(S.photoFail)L.push('(!) Some of the client\'s photos failed to upload. Ask her to send them in her reply.');
+  var who=S.who==='group'?'Group of '+S.groupCount+(S.groupSame===false?', each with her own design':', one shared design'):isSleeve()?'Solo, sticker sleeve':'Solo, '+S.count+' tattoo'+(S.count>1?'s':'');
+  L.push('','CLIENT');
+  line('Name',nm);line('Email',S.email);line('Phone',S.phone);line('Booking',who);
+  line('First tattoo',S.first?'Yes':'No');line('Color',S.color==='color'?'Was hoping for color':'Black and grey');
+  line('Timing',S.timing?TIMING.find(function(x){return x.id===S.timing}).label+(S.timing==='date'&&S.date?': '+fmtDate(S.date):''):'');
+  line('Heard about us',S.heard);line('Notes',S.notes.trim());
+  line('Confirmed',[S.adult?(S.who==='group'?'Everyone is 18+':'18+'):'',S.woman?(S.who==='group'?'Everyone identifies as a woman':'Identifies as a woman'):'',S.policy?'Read Before You Book and the deposit policy':''].filter(Boolean).join(' · '));
+  S.tattoos.forEach(function(t,i){
+    L.push('',(S.tattoos.length>1?'TATTOO '+(i+1):S.who==='group'?'GROUP TATTOO':isSleeve()?'STICKER SLEEVE':'THE TATTOO'));
+    line('Their words','"'+t.idea.trim()+'"');
+    line('Placement',placeLabel(t)+(t.zone&&Z[t.zone].s==='warn'?' (fades faster)':''));
+    line('Size',sizeLabel(t));
+    if(!isSleeve())line('Detail',t.detail?DETAIL.find(function(d){return d.id===t.detail}).label:'');
+    line('Themes',t.themes.map(function(x){var f=THEMES.find(function(y){return y.id===x});return f?f.label:MEMORIAL}).join(', '));
+    L.push('Liked from your portfolio:'+(t.likes.length?'':' none'));
+    t.likes.forEach(function(id){L.push('  - '+(PIC[id]||id)+': '+origin+FULL_FOLDER+id+'.webp')});
+    L.push('Their photos:'+(t.uploads.length?'':' none'));
+    t.uploads.forEach(function(u,k){L.push('  - Photo '+(k+1)+': '+(u.link||'(did not upload: '+u.name+')'))});
+  });
+  return L.join('\n');
+}
+/* One Airtable card per inquiry (see api/inquiry.js). */
+function airtableRecord(m,nm){
+  var T=S.tattoos,multi=T.length>1,pre=function(i){return multi?'Tattoo '+(i+1)+': ':''};
+  var likes=[],photos=[];
+  T.forEach(function(t){t.likes.forEach(function(id){if(likes.indexOf(id)<0)likes.push(id)});t.uploads.forEach(function(u){if(u.link)photos.push(u.link)})});
+  var flags=m.flags.map(function(f){return f.t+'. '+f.d});
+  if(S.photoFail)flags.push('Some photos failed to upload. Ask her to send them in her reply.');
+  return {
+    Name:nm,Email:S.email,Phone:S.phone,
+    Package:m.ready?m.label:'',Price:m.ready?m.total:null,
+    Idea:T.map(function(t,i){return pre(i)+t.idea.trim()}).join('\n\n'),
+    Placement:T.map(function(t,i){return pre(i)+placeLabel(t)}).join(' · '),
+    'Size and detail':T.map(function(t,i){return pre(i)+[sizeLabel(t),t.detail?DETAIL.find(function(d){return d.id===t.detail}).label:''].filter(Boolean).join(', ')}).join(' · '),
+    'Worth knowing':flags.join('\n'),
+    Booking:S.who==='group'?'Group of '+S.groupCount+(S.groupSame===false?', each with her own design':', one shared design'):isSleeve()?'Solo, sticker sleeve':'Solo, '+S.count+' tattoo'+(S.count>1?'s':''),
+    'First tattoo':S.first?'Yes':'No',Color:S.color==='color'?'Was hoping for color':'Black and grey',
+    Timing:S.timing?TIMING.find(function(x){return x.id===S.timing}).label+(S.timing==='date'&&S.date?': '+fmtDate(S.date):''):'',
+    'Heard about us':S.heard,'Client notes':S.notes,'Full inquiry':plainEmail(),
+    Inspiration:likes,'Client photos':photos
+  };
+}
+function sendInquiry(){
+  return uploadAll().then(function(){
+    S.photoFail=S.tattoos.some(function(t){return t.uploads.some(function(u){return u.failed})});
+    var m=match(),nm=(S.fn+' '+S.ln).trim(),first=S.tattoos[0];
+    var subj='Tattoo inquiry: '+(m.ready?m.label:'New request')+' · '+nm+(first&&first.zone?' · '+placeLabel(first).toLowerCase():'');
+    /* The Airtable card is a bonus: the email is what has to go through, so its failure never blocks. */
+    try{fetch(AIRTABLE_ENDPOINT,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(airtableRecord(m,nm))}).catch(function(){})}catch(e){}
+    return fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
+      access_key:FORM_KEY,subject:subj,from_name:'The Asylum Tattoo Finder',replyto:S.email,
+      name:nm,email:S.email,phone:S.phone,message:plainEmail()
+    })});
+  }).then(function(r){return r.json().catch(function(){return {}})}).then(function(res){if(!res.success)throw new Error(res.message||'send failed')});
+}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-act]');if(!t||!H[t.dataset.act])return;H[t.dataset.act](t.dataset.v,t)});
+document.addEventListener('keydown',function(e){var t=e.target;if((e.key==='Enter'||e.key===' ')&&t.getAttribute&&t.getAttribute('role')==='button'&&t.dataset.act){e.preventDefault();H[t.dataset.act](t.dataset.v,t)}});
+document.addEventListener('input',function(e){
+  var t=e.target,k=t.dataset&&t.dataset.bind;if(!k)return;
+  if(t.dataset.i!=null)T(t.dataset.i)[k]=t.value;else S[k]=t.value;
+  renderSide();
+});
+document.addEventListener('change',function(e){
+  var t=e.target,c=t.dataset&&t.dataset.change;if(!c)return;
+  if(c==='adult'||c==='woman'||c==='policy'){S[c]=t.checked;return}
+  if(c==='heard'){S.heard=t.value;return}
+  if(c==='zsel'){var tt=T(t.dataset.i);if(!t.value)return;tt.zone=t.value;if(!PAIRED[t.value])tt.side=null;else if(!tt.side)tt.side='R';S.mapView=(['nape','shoulderblade','spine','lowerback','backarm','outerforearm','backthigh','calf','behindear'].indexOf(t.value)>-1)?'back':'front';render();return}
+  if(c==='up'){var tt2=T(t.dataset.i);Array.prototype.slice.call(t.files).forEach(function(f){if(tt2.uploads.length<4&&/^image\//.test(f.type))tt2.uploads.push({name:f.name,url:URL.createObjectURL(f),file:f})});S.err='';render()}
+});
+render();
+})();
+</script>
+
+</body></html>
