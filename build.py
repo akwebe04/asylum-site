@@ -257,6 +257,56 @@ def cta(title="Ready for some <em>ink therapy?</em>", text="Fill out an inquiry 
 </section>'''
 
 
+HEARD_LEDE = "Early access to every pin-up event, starting in 2027. Each one gives to a Minnesota charity for women and girls."
+
+
+def heard_form(p):
+    """The Heard signup form + thank-you note. `p` keeps ids unique (band vs pop-up).
+    Posts to /api/subscribe (adds the person to Square Customers). If Square isn't
+    connected yet, site.js sends the signup to the studio inbox through Web3Forms."""
+    return f'''<div class="heard__form-wrap" data-heard>
+      <form class="form heard__form" data-heard-form data-endpoint="/api/subscribe" data-fallback="https://api.web3forms.com/submit" data-key="{CONTACT_FORM_KEY}" novalidate>
+        <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="row">
+          <div class="field"><label for="{p}-first">First name</label><input id="{p}-first" name="first" autocomplete="given-name"></div>
+          <div class="field"><label for="{p}-email">Email</label><input id="{p}-email" name="email" type="email" autocomplete="email" required></div>
+        </div>
+        <div><button class="btn btn--pink" type="submit">Join The Heard {icon("arrow", "i--arrow")}</button></div>
+        <p class="heard__fine">No spam. Unsubscribe anytime.</p>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+      <div class="form-success" data-heard-success hidden tabindex="-1">
+        <p class="form-success__title">{icon("check")} Welcome to The Heard</p>
+        <p>You're on the list. Watch your inbox for the next drop.</p>
+      </div>
+    </div>'''
+
+
+def heard_signup():
+    """The Heard band above the footer, plus the pop-up (opened by site.js after a few
+    seconds, once per visitor; never again after they close it or sign up)."""
+    return f'''<section class="heard section--blush" aria-labelledby="heard-title">
+  <div class="wrap heard__grid">
+    <div class="heard__copy">
+      <p class="eyebrow">{icon("spade")} The Heard</p>
+      <h2 id="heard-title">Join <em>The Asylum Heard.</em></h2>
+      <p class="lede">{HEARD_LEDE}</p>
+    </div>
+    {heard_form("h")}
+  </div>
+</section>
+<dialog class="heard-pop" id="heard-pop" aria-labelledby="heard-pop-title">
+ <div class="heard-pop__inner">
+  <button class="heard-pop__close" type="button" aria-label="Close" data-heard-close>{icon("close")}</button>
+  <p class="eyebrow">{icon("spade")} The Heard</p>
+  <h2 id="heard-pop-title">Join <em>The Asylum Heard.</em></h2>
+  <p class="heard-pop__lede">{HEARD_LEDE}</p>
+  {heard_form("hp")}
+  <button class="heard-pop__later" type="button" data-heard-close>No thanks</button>
+ </div>
+</dialog>'''
+
+
 def offer():
     """The 'We Offer' block shared by the service pages."""
     items = [
@@ -337,10 +387,35 @@ def link(slug):
     return "/" if slug in ("", "home") else "/" + slug
 
 
+# The Heard monthly giving, shown on /the-heard. One line per month, newest last:
+# ("Month Year", "Charity name", dollars donated or None if not known yet, "one line about them", "their website").
+# The running total adds up every month that has an amount.
+HEARD_GIVING = [
+    ("January 2027", "Girls Are Powerful", None,
+     "A St. Paul nonprofit dedicated to empowering girls and young women. Inspire. Empower. Lead.",
+     "https://girlsarepowerful.org/"),
+]
+
+
+def heard_giving():
+    """Monthly giving cards + running total for The Heard page (reads HEARD_GIVING)."""
+    cards = []
+    for month, charity, amount, about, url in reversed(HEARD_GIVING):
+        shown = f'<span class="card__price">${amount:,.0f}</span> donated' if amount is not None else "Amount coming soon"
+        name = f'<a href="{esc(url)}" target="_blank" rel="noopener">{esc(charity)}</a>' if url else esc(charity)
+        cards.append(f'<div class="card"><div class="card__body"><p class="eyebrow">{esc(month)}</p>'
+                     f'<h3>{name}</h3>{f"<p>{esc(about)}</p>" if about else ""}'
+                     f'<div class="card__meta"><span>{shown}</span></div></div></div>')
+    total = sum(e[2] for e in HEARD_GIVING if e[2] is not None)
+    total_html = (f'<p class="heard-total reveal">Given together so far: <strong>${total:,.0f}</strong></p>'
+                  if total else "")
+    return total_html + '<div class="cards reveal-stagger">' + "".join(cards) + "</div>"
+
+
 HELPERS = dict(img=img, gallery=gallery, strip=strip, mosaic=mosaic, portfolio=portfolio, icon=icon,
                cta=cta, faq=faq, google_badge=google_badge, reviews_summary=reviews_summary, offer=offer, quotes=quotes, stars=stars, link=link, INQUIRY=INQUIRY, EMAIL=EMAIL,
                EMAIL_ALISHA=EMAIL_ALISHA, MAPS=MAPS, GIFT_CARD_URL=GIFT_CARD_URL, CONTACT_FORM_KEY=CONTACT_FORM_KEY, STUDIO=STUDIO,
-               INSTAGRAM=INSTAGRAM, TIKTOK=TIKTOK, FACEBOOK=FACEBOOK)
+               INSTAGRAM=INSTAGRAM, TIKTOK=TIKTOK, FACEBOOK=FACEBOOK, heard_form=heard_form, heard_giving=heard_giving)
 
 # ---------------------------------------------------------------- icons
 STROKE_ICONS = {"arrow", "check", "x", "plus", "chev-down", "chev-left", "chev-right", "mail", "pin",
@@ -559,6 +634,7 @@ def layout(page, body):
     og_img = SITE_URL + "/assets/img/" + page.get("image", "0174d0-affb153d9a") + ".webp"
     ld = structured_data(page, body, canonical, og_img)
     year = datetime.date.today().year
+    hidden = page.get("hidden") == "yes"  # unlisted page: noindex, no sitemap, no Heard band/pop-up
     return f'''<!doctype html>
 <html lang="en-US">
 <head>
@@ -566,6 +642,7 @@ def layout(page, body):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
+{'<meta name="robots" content="noindex, nofollow">' if hidden else ""}
 <link rel="canonical" href="{canonical}">
 <link rel="alternate" type="application/rss+xml" title="The Asylum blog" href="/blog-feed.xml">
 <meta name="geo.region" content="US-MN">
@@ -609,6 +686,7 @@ def layout(page, body):
 <main id="main">
 {body}
 </main>
+{"" if hidden else heard_signup()}
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
@@ -728,6 +806,8 @@ def write_extras(built):
     # sitemap with images (helps Google Images + local pack photos)
     rows = []
     for page, body in sorted(built, key=lambda pb: pb[0]["slug"]):
+        if page.get("hidden") == "yes":
+            continue  # unlisted pages stay out of the sitemap
         loc = SITE_URL + ("/" + page["slug"] if page["slug"] else "/")
         imgs = list(dict.fromkeys(re.findall(r'src="/assets/img/(?:sm/)?([^"]+?)\.webp"', body)))[:30]
         im = "".join(f"<image:image><image:loc>{SITE_URL}/assets/img/{i}.webp</image:loc></image:image>" for i in imgs)
