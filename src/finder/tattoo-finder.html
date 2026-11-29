@@ -801,6 +801,7 @@ function uploadAll(){
 function plainEmail(){
   var m=match(),L=[],nm=(S.fn+' '+S.ln).trim(),origin=location.origin;
   var line=function(k,v){if(v)L.push(k+': '+v)};
+  if(S.airtableLink)L.push('APPROVE OR DECLINE IN AIRTABLE','Open this request: '+S.airtableLink,'');
   L.push('SUGGESTED PACKAGE');
   L.push(m.ready?m.label+', '+(m.per&&S.who==='group'?money(m.per)+' each, '+money(m.total)+' total':money(m.total)):'Not matched');
   m.lines.forEach(function(l){L.push('  - '+l.n+': '+l.a.replace(/&nbsp;/g,' '))});
@@ -863,7 +864,7 @@ function sendInquiry(){
       try{
         fetch(AIRTABLE_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(airtableRecord(m,nm))})
           .then(function(r){return r.json().catch(function(){return {}}).then(function(j){
-            if(r.ok&&j.ok)return fin('');
+            if(r.ok&&j.ok){S.airtableLink=j.link||'';return fin('')}
             var d=j.detail||{};fin((j.error||('error '+r.status))+(d.step?' (step: '+d.step+')':'')+(d.status?' ['+d.status+']':'')+(d.why?': '+d.why:''));
           })},function(e){fin('could not reach the website: '+(e&&e.message||e))});
       }catch(e){fin(String(e))}

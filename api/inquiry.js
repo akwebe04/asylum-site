@@ -65,6 +65,7 @@ const short = (j) => (j && j.error ? (typeof j.error === "string" ? j.error : [j
 // Make sure the table and every field exist: create the table if it's missing,
 // and add any field that isn't there yet (e.g. if someone made the table by hand).
 let schemaOk = false;
+let tableIdCache = "";
 async function ensureSchema(token, base) {
   if (schemaOk) return { ok: true };
   const meta = await airtable(token, `/meta/bases/${base}/tables`);
@@ -161,7 +162,18 @@ module.exports = async function handler(req, res) {
       console.error("Airtable record failed", r.status, r.json);
       return res.status(502).json({ error: "Couldn't save to Airtable", detail: { status: r.status, why: short(r.json) } });
     }
-    return res.status(200).json({ ok: true });
+    // A link that opens this request in Airtable, for the inquiry email.
+    let link = "";
+    try {
+      if (!tableIdCache) {
+        const meta = await airtable(token, `/meta/bases/${baseId}/tables`);
+        const t = meta.ok && (meta.json.tables || []).find((x) => x.name === TABLE);
+        if (t) tableIdCache = t.id;
+      }
+      const rec = r.json.records && r.json.records[0] && r.json.records[0].id;
+      if (tableIdCache && rec) link = `https://airtable.com/${baseId}/${tableIdCache}/${rec}`;
+    } catch (e) {}
+    return res.status(200).json({ ok: true, link });
   } catch (e) {
     console.error("Airtable error", e);
     return res.status(502).json({ error: "Couldn't save to Airtable" });
