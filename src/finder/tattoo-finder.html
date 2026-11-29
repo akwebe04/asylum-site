@@ -807,6 +807,7 @@ function plainEmail(){
   L.push('','WORTH KNOWING');
   if(m.flags.length)m.flags.forEach(function(f){L.push((f.l==='warn'?'(!) ':'(i) ')+f.t+'. '+f.d)});else L.push('Nothing unusual. A straightforward booking.');
   if(S.photoFail)L.push('(!) Some of the client\'s photos failed to upload. Ask her to send them in her reply.');
+  if(S.airtableErr)L.push('(!) This inquiry did not save to Airtable: '+S.airtableErr);
   var who=S.who==='group'?'Group of '+S.groupCount+(S.groupSame===false?', each with her own design':', one shared design'):isSleeve()?'Solo, sticker sleeve':'Solo, '+S.count+' tattoo'+(S.count>1?'s':'');
   L.push('','CLIENT');
   line('Name',nm);line('Email',S.email);line('Phone',S.phone);line('Booking',who);
@@ -854,12 +855,26 @@ function sendInquiry(){
     S.photoFail=S.tattoos.some(function(t){return t.uploads.some(function(u){return u.failed})});
     var m=match(),nm=(S.fn+' '+S.ln).trim(),first=S.tattoos[0];
     var subj='Tattoo inquiry: '+(m.ready?m.label:'New request')+' · '+nm+(first&&first.zone?' · '+placeLabel(first).toLowerCase():'');
-    /* The Airtable card is a bonus: the email is what has to go through, so its failure never blocks. */
-    try{fetch(AIRTABLE_ENDPOINT,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(airtableRecord(m,nm))}).catch(function(){})}catch(e){}
-    return fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
-      access_key:FORM_KEY,subject:subj,from_name:'The Asylum Tattoo Finder',replyto:S.email,
-      name:nm,email:S.email,phone:S.phone,message:plainEmail()
-    })});
+    /* Save the Airtable card first (waiting at most 10 seconds). It never blocks the email:
+       if it fails, the email says why, so the problem is easy to spot. */
+    var at=new Promise(function(ok){
+      var done=false,fin=function(v){if(!done){done=true;ok(v)}};
+      setTimeout(function(){fin('no answer from the website within 10 seconds')},10000);
+      try{
+        fetch(AIRTABLE_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(airtableRecord(m,nm))})
+          .then(function(r){return r.json().catch(function(){return {}}).then(function(j){
+            if(r.ok&&j.ok)return fin('');
+            var d=j.detail||{};fin((j.error||('error '+r.status))+(d.step?' (step: '+d.step+')':'')+(d.status?' ['+d.status+']':'')+(d.why?': '+d.why:''));
+          })},function(e){fin('could not reach the website: '+(e&&e.message||e))});
+      }catch(e){fin(String(e))}
+    });
+    return at.then(function(atErr){
+      S.airtableErr=atErr;
+      return fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
+        access_key:FORM_KEY,subject:subj,from_name:'The Asylum Tattoo Finder',replyto:S.email,
+        name:nm,email:S.email,phone:S.phone,message:plainEmail()
+      })});
+    });
   }).then(function(r){return r.json().catch(function(){return {}})}).then(function(res){if(!res.success)throw new Error(res.message||'send failed')});
 }
 document.addEventListener('click',function(e){var t=e.target.closest('[data-act]');if(!t||!H[t.dataset.act])return;H[t.dataset.act](t.dataset.v,t)});

@@ -21,8 +21,8 @@ const FIELDS = [
   { name: "Package", type: "singleLineText" },
   { name: "Price", type: "currency", options: { precision: 0, symbol: "$" } },
   { name: "Idea", type: "multilineText" },
-  { name: "Inspiration", type: "multipleAttachments" },
-  { name: "Client photos", type: "multipleAttachments" },
+  { name: "Inspiration", type: "multipleAttachments", options: { isReversed: false } },
+  { name: "Client photos", type: "multipleAttachments", options: { isReversed: false } },
   { name: "Placement", type: "singleLineText" },
   { name: "Size and detail", type: "singleLineText" },
   { name: "Worth knowing", type: "multilineText" },
@@ -95,6 +95,10 @@ module.exports = async function handler(req, res) {
   // GET = a health check that writes no records: open /api/inquiry in a browser to see what's wrong.
   if (req.method === "GET") {
     const out = { tokenSet: !!token, baseIdSet: !!base, baseIdLooksRight: !!base && /^app[A-Za-z0-9]{14}$/.test(base.trim()) };
+    if (token && base && /[?&]setup=1/.test(req.url || "")) {
+      // ?setup=1 also creates the table and any missing fields (no records).
+      out.setup = await ensureSchema(token, base.trim());
+    }
     if (token && base) {
       const meta = await airtable(token, `/meta/bases/${base.trim()}/tables`);
       out.canReadBase = meta.ok;
