@@ -625,9 +625,9 @@ function vSend(){
 }
 function vDone(){
   return '<div class="done"><div class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Sent. <em>Thank you, '+esc(S.fn||'friend')+'.</em></h2>'+
-   '<p class="hint">Alisha has your ideas, your favorite pieces and your photos. Here\'s what happens next:</p>'+
-   '<ol class="steps3"><li><span>Alisha reads your inquiry and replies to <b>'+esc(S.email)+'</b>, usually within a few days.</span></li><li><span>She confirms the design, size and price.</span></li><li><span>You book your date on Square with a non-refundable deposit.</span></li></ol>'+
-   (S.photoFail?'<div class="note warn" style="margin-top:20px"><div><b>Your photos didn\'t come through.</b>Everything else was sent. When Alisha replies, just reply back with your photos attached.</div></div>':'')+
+   '<p class="hint">We have your ideas, your favorite pieces and your photos. Here\'s what happens next:</p>'+
+   '<ol class="steps3"><li><span>We read your inquiry and reply from <b>'+EMAIL+'</b>, usually within a few days.</span></li><li><span>We confirm the design, size and price.</span></li><li><span>You book your date on Square with a non-refundable deposit.</span></li></ol>'+
+   (S.photoFail?'<div class="note warn" style="margin-top:20px"><div><b>Your photos didn\'t come through.</b>Everything else was sent. When we reply, just reply back with your photos attached.</div></div>':'')+
    '<div class="row"><button class="btn" data-act="reset">Start a new inquiry</button><a class="btn pink" href="/">Back to the website</a></div></div>';
 }
 function nav(nextLabel){
