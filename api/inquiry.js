@@ -36,6 +36,7 @@ const FIELDS = [
   { name: "Heard about us", type: "singleLineText" },
   { name: "Client notes", type: "multilineText" },
   { name: "Full inquiry", type: "multilineText" },
+  { name: "Open request", type: "url" },
 ];
 const TEXT = FIELDS.filter((f) => /Text$|^email$|^phoneNumber$/.test(f.type)).map((f) => f.name);
 
@@ -172,6 +173,17 @@ module.exports = async function handler(req, res) {
       }
       const rec = r.json.records && r.json.records[0] && r.json.records[0].id;
       if (tableIdCache && rec) link = `https://airtable.com/${baseId}/${tableIdCache}/${rec}`;
+      // Save the link on the record too, so Airtable's own emails can include it (pick "Open request").
+      if (link) {
+        const patch = () =>
+          airtable(token, `/${baseId}/${encodeURIComponent(TABLE)}/${rec}`, { method: "PATCH", body: JSON.stringify({ fields: { "Open request": link } }) });
+        let p = await patch();
+        if (!p.ok && p.status === 422) {
+          schemaOk = false;
+          if ((await ensureSchema(token, baseId)).ok) p = await patch();
+        }
+        if (!p.ok) console.error("Airtable link save failed", p.status, p.json);
+      }
     } catch (e) {}
     return res.status(200).json({ ok: true, link });
   } catch (e) {
