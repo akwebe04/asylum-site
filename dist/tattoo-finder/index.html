@@ -853,7 +853,7 @@ function airtableRecord(m,nm){
   var flags=m.flags.map(function(f){return f.t+'. '+f.d});
   if(S.photoFail)flags.push('Some photos failed to upload. Ask her to send them in her reply.');
   return {
-    Name:nm,Artist:LYLA?'Lyla':'Alisha',Email:S.email,Phone:S.phone,
+    Name:nm,Artist:LYLA?'Lyla':'Alisha',PassToLyla:!LYLA&&!!S.okLyla,Email:S.email,Phone:S.phone,
     Package:m.ready?m.label:'',Price:m.ready?m.total:null,
     Idea:T.map(function(t,i){return pre(i)+t.idea.trim()}).join('\n\n'),
     Placement:T.map(function(t,i){return pre(i)+placeLabel(t)}).join(' · '),

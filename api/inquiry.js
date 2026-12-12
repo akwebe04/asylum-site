@@ -38,6 +38,7 @@ const FIELDS = [
   { name: "Client notes", type: "multilineText" },
   { name: "Full inquiry", type: "multilineText" },
   { name: "Open request", type: "url" },
+  { name: "OK to pass to Lyla", type: "checkbox", options: { icon: "check", color: "pinkBright" } },
 ];
 const TEXT = FIELDS.filter((f) => /Text$|^email$|^phoneNumber$/.test(f.type)).map((f) => f.name);
 
@@ -136,6 +137,7 @@ module.exports = async function handler(req, res) {
     if (typeof d[k] === "string" && d[k].trim()) fields[k] = d[k].trim().slice(0, 20000);
   }
   fields.Artist = d.Artist === "Lyla" ? "Lyla" : "Alisha"; // which Tattoo Finder it came from
+  if (d.PassToLyla === true && fields.Artist === "Alisha") fields["OK to pass to Lyla"] = true; // client ticked the box on Alisha's finder
   if (Number.isFinite(d.Price) && d.Price > 0 && d.Price < 100000) fields.Price = Math.round(d.Price);
   const host = process.env.SITE_HOST || req.headers["x-forwarded-host"] || req.headers.host;
   const insp = (Array.isArray(d.Inspiration) ? d.Inspiration : []).filter((id) => PORTFOLIO_ID.test(id)).slice(0, 60);
