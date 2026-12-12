@@ -1,0 +1,193 @@
+// Tattoo Finder → Airtable: saves each inquiry as a card in Alisha's Airtable base,
+// with a Status (New, Approved, Declined, Booked, Done) she changes from her phone.
+//
+// Setup (once): in Vercel → asylum-site → Settings → Environment Variables, add
+//   AIRTABLE_TOKEN    a personal access token with scopes data.records:write,
+//                     schema.bases:read and schema.bases:write, given access to the base
+//   AIRTABLE_BASE_ID  the base's id (starts with "app", it's in the base's web address)
+// The "Tattoo requests" table and its fields are created automatically on the first inquiry.
+// Until this is set up the function returns 503; the email to Alisha still goes out.
+//
+// No npm packages: plain calls to the Airtable Web API.
+
+const TABLE = process.env.AIRTABLE_TABLE || "Tattoo requests";
+const API = "https://api.airtable.com/v0";
+const STATUSES = [["New", "blueLight2"], ["Approved", "greenLight2"], ["Declined", "grayLight2"], ["Booked", "purpleLight2"], ["Done", "tealLight2"]];
+
+const FIELDS = [
+  { name: "Name", type: "singleLineText" },
+  { name: "Status", type: "singleSelect", options: { choices: STATUSES.map(([name, color]) => ({ name, color })) } },
+  { name: "Submitted", type: "date", options: { dateFormat: { name: "us" } } },
+  { name: "Package", type: "singleLineText" },
+  { name: "Price", type: "currency", options: { precision: 0, symbol: "$" } },
+  { name: "Idea", type: "multilineText" },
+  { name: "Inspiration", type: "multipleAttachments", options: { isReversed: false } },
+  { name: "Client photos", type: "multipleAttachments", options: { isReversed: false } },
+  { name: "Placement", type: "singleLineText" },
+  { name: "Size and detail", type: "singleLineText" },
+  { name: "Worth knowing", type: "multilineText" },
+  { name: "My notes", type: "multilineText" },
+  { name: "Email", type: "email" },
+  { name: "Phone", type: "phoneNumber" },
+  { name: "Booking", type: "singleLineText" },
+  { name: "First tattoo", type: "singleLineText" },
+  { name: "Color", type: "singleLineText" },
+  { name: "Timing", type: "singleLineText" },
+  { name: "Heard about us", type: "singleLineText" },
+  { name: "Client notes", type: "multilineText" },
+  { name: "Full inquiry", type: "multilineText" },
+  { name: "Open request", type: "url" },
+];
+const TEXT = FIELDS.filter((f) => /Text$|^email$|^phoneNumber$/.test(f.type)).map((f) => f.name);
+
+const PORTFOLIO_ID = /^[0-9a-f]{6}-[0-9a-f]{10}$/;
+const PHOTO_URL = /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/tattoo-finder\/[\w./-]+$/i;
+
+function airtable(token, path, init = {}) {
+  return fetch(API + path, {
+    ...init,
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json", ...(init.headers || {}) },
+  }).then(async (r) => ({ ok: r.ok, status: r.status, json: await r.json().catch(() => ({})) }));
+}
+
+async function readJson(req, limit) {
+  const chunks = [];
+  let size = 0;
+  for await (const c of req) {
+    size += c.length;
+    if (size > limit) throw new Error("too large");
+    chunks.push(c);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+}
+
+const short = (j) => (j && j.error ? (typeof j.error === "string" ? j.error : [j.error.type, j.error.message].filter(Boolean).join(": ")) : "");
+
+// Make sure the table and every field exist: create the table if it's missing,
+// and add any field that isn't there yet (e.g. if someone made the table by hand).
+let schemaOk = false;
+let tableIdCache = "";
+async function ensureSchema(token, base) {
+  if (schemaOk) return { ok: true };
+  const meta = await airtable(token, `/meta/bases/${base}/tables`);
+  if (!meta.ok) return { ok: false, step: "read base", status: meta.status, why: short(meta.json) };
+  const table = (meta.json.tables || []).find((t) => t.name === TABLE);
+  if (!table) {
+    const made = await airtable(token, `/meta/bases/${base}/tables`, {
+      method: "POST",
+      body: JSON.stringify({ name: TABLE, description: "Inquiries from the Tattoo Finder on theasylumink.com", fields: FIELDS }),
+    });
+    if (!made.ok) return { ok: false, step: "create table", status: made.status, why: short(made.json) };
+  } else {
+    const have = new Set((table.fields || []).map((f) => f.name));
+    for (const f of FIELDS) {
+      if (have.has(f.name)) continue;
+      const add = await airtable(token, `/meta/bases/${base}/tables/${table.id}/fields`, { method: "POST", body: JSON.stringify(f) });
+      if (!add.ok) return { ok: false, step: `add field "${f.name}"`, status: add.status, why: short(add.json) };
+    }
+  }
+  schemaOk = true;
+  return { ok: true };
+}
+
+module.exports = async function handler(req, res) {
+  const token = (process.env.AIRTABLE_TOKEN || "").trim();
+  const base = process.env.AIRTABLE_BASE_ID;
+
+  // GET = a health check that writes no records: open /api/inquiry in a browser to see what's wrong.
+  if (req.method === "GET") {
+    const out = { tokenSet: !!token, baseIdSet: !!base, baseIdLooksRight: !!base && /^app[A-Za-z0-9]{14}$/.test(base.trim()) };
+    if (token && base && /[?&]setup=1/.test(req.url || "")) {
+      // ?setup=1 also creates the table and any missing fields (no records).
+      out.setup = await ensureSchema(token, base.trim());
+    }
+    if (token && base) {
+      const meta = await airtable(token, `/meta/bases/${base.trim()}/tables`);
+      out.canReadBase = meta.ok;
+      if (!meta.ok) out.problem = `Airtable said ${meta.status} ${short(meta.json)}`;
+      else {
+        const t = (meta.json.tables || []).find((x) => x.name === TABLE);
+        out.tableExists = !!t;
+        out.tables = (meta.json.tables || []).map((x) => x.name);
+        if (t) out.missingFields = FIELDS.map((f) => f.name).filter((n) => !(t.fields || []).some((f) => f.name === n));
+      }
+    }
+    out.ok = !!(out.canReadBase && (out.tableExists ? !out.missingFields.length : true));
+    return res.status(200).json(out);
+  }
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "GET, POST");
+    return res.status(405).json({ error: "Use POST" });
+  }
+  if (!token || !base) return res.status(503).json({ error: "Airtable isn't set up yet" });
+  const baseId = base.trim();
+
+  let d;
+  try {
+    d = await readJson(req, 200 * 1024);
+  } catch (e) {
+    return res.status(400).json({ error: "Bad request" });
+  }
+
+  // Only known fields, as short text. Attachments only from the site's portfolio or the finder's photo store.
+  const fields = { Status: "New", Submitted: new Date().toISOString().slice(0, 10) };
+  for (const k of TEXT) {
+    if (typeof d[k] === "string" && d[k].trim()) fields[k] = d[k].trim().slice(0, 20000);
+  }
+  if (Number.isFinite(d.Price) && d.Price > 0 && d.Price < 100000) fields.Price = Math.round(d.Price);
+  const host = process.env.SITE_HOST || req.headers["x-forwarded-host"] || req.headers.host;
+  const insp = (Array.isArray(d.Inspiration) ? d.Inspiration : []).filter((id) => PORTFOLIO_ID.test(id)).slice(0, 60);
+  if (insp.length) fields.Inspiration = insp.map((id) => ({ url: `https://${host}/assets/img/${id}.webp`, filename: id + ".webp" }));
+  const photos = (Array.isArray(d["Client photos"]) ? d["Client photos"] : []).filter((u) => PHOTO_URL.test(u)).slice(0, 12);
+  if (photos.length) fields["Client photos"] = photos.map((url) => ({ url }));
+  if (!fields.Name || !fields.Email) return res.status(400).json({ error: "Missing name or email" });
+
+  const create = () =>
+    airtable(token, `/${baseId}/${encodeURIComponent(TABLE)}`, {
+      method: "POST",
+      body: JSON.stringify({ records: [{ fields }], typecast: true }),
+    });
+
+  try {
+    let r = await create();
+    if (!r.ok && [403, 404, 422].includes(r.status)) {
+      // First inquiry (no table yet) or missing fields: fix the table, then try again.
+      const sc = await ensureSchema(token, baseId);
+      if (!sc.ok) {
+        console.error("Airtable setup failed", sc);
+        return res.status(502).json({ error: "Couldn't set up the Airtable table", detail: sc });
+      }
+      r = await create();
+    }
+    if (!r.ok) {
+      console.error("Airtable record failed", r.status, r.json);
+      return res.status(502).json({ error: "Couldn't save to Airtable", detail: { status: r.status, why: short(r.json) } });
+    }
+    // A link that opens this request in Airtable, for the inquiry email.
+    let link = "";
+    try {
+      if (!tableIdCache) {
+        const meta = await airtable(token, `/meta/bases/${baseId}/tables`);
+        const t = meta.ok && (meta.json.tables || []).find((x) => x.name === TABLE);
+        if (t) tableIdCache = t.id;
+      }
+      const rec = r.json.records && r.json.records[0] && r.json.records[0].id;
+      if (tableIdCache && rec) link = `https://airtable.com/${baseId}/${tableIdCache}/${rec}`;
+      // Save the link on the record too, so Airtable's own emails can include it (pick "Open request").
+      if (link) {
+        const patch = () =>
+          airtable(token, `/${baseId}/${encodeURIComponent(TABLE)}/${rec}`, { method: "PATCH", body: JSON.stringify({ fields: { "Open request": link } }) });
+        let p = await patch();
+        if (!p.ok && p.status === 422) {
+          schemaOk = false;
+          if ((await ensureSchema(token, baseId)).ok) p = await patch();
+        }
+        if (!p.ok) console.error("Airtable link save failed", p.status, p.json);
+      }
+    } catch (e) {}
+    return res.status(200).json({ ok: true, link });
+  } catch (e) {
+    console.error("Airtable error", e);
+    return res.status(502).json({ error: "Couldn't save to Airtable" });
+  }
+};

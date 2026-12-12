@@ -786,8 +786,19 @@ def main():
             open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(out_html)
             urls.append(SITE_URL + ("/" + slug if slug else "/"))
             built.append((page, body))
+    build_finder()
     write_extras(built)
     print(f"Built {len(urls)} pages -> {DIST}")
+
+
+def build_finder():
+    """The Tattoo Finder (/tattoo-finder) is one self-contained page with its own styles,
+    so it skips the site layout. It emails through the same Web3Forms key as the contact form."""
+    raw = open(os.path.join(SRC, "finder", "tattoo-finder.html"), encoding="utf-8").read()
+    out_dir = os.path.join(DIST, "tattoo-finder")
+    os.makedirs(out_dir, exist_ok=True)
+    open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(
+        raw.replace("__FORM_KEY__", CONTACT_FORM_KEY))
 
 
 def write_extras(built):
