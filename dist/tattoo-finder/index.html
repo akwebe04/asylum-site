@@ -306,7 +306,7 @@ var PK={ /* name, what it is, price, per person? */
  posse:['Posse Package','One midi tattoo for 3 or 4 people',250,1],
  gang:['Girl Gang 5+','One midi-tattoo for 5 or more people',250,1]
 };
-if(LYLA){PK.midi[2]=50;PK.maxi[2]=75;PK.baby[2]=100;PK.mama[2]=150;PK.rod[2]=100;PK.rodmax[2]=150;PK.sleeve[2]=300;PK.bevy[2]=75}
+if(LYLA){PK.midi[2]=50;PK.maxi[2]=75;PK.baby[2]=100;PK.mama[2]=150;PK.rod[2]=100;PK.rodmax[2]=150;PK.sleeve[2]=300;PK.bevy[2]=150}
 var TIER=['midi','maxi','baby','mama','big','full'];
 var SIZES=[
  {id:'xs',label:'Under 2 in',ref:'About a quarter, up to a matchbook',inch:1.6,tier:0},
@@ -491,7 +491,7 @@ function match(){
     if(tiers.some(function(x){return !x}))return out;
     out.ready=true;
     if(LYLA&&tiers.some(function(x){return x.tier>=4})){out.forAlisha=true;out.ready=false;return out}
-    var allSmall=T.length>1&&tiers.every(function(x){return x.tier===0})&&T.every(function(t){return t.detail!=='lots'});
+    var allSmall=T.length>1&&tiers.every(function(x){return x.tier===0})&&T.every(function(t){return t.detail!=='lots'})&&T.length*PK.midi[2]>=PK.bevy[2]; /* never suggest a Bevy that costs more than the tattoos one by one */
     if(allSmall){
       out.bundle=true;out.label=PK.bevy[0];out.total=PK.bevy[2];
       out.lines.push({n:PK.bevy[0]+' ('+T.length+' tattoos)',d:PK.bevy[1],a:money(PK.bevy[2])});
