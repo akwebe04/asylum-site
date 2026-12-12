@@ -43,6 +43,10 @@ FACEBOOK = "https://www.facebook.com/theasyluminkmn"
 # Paste the free access key from https://web3forms.com here. Until it's set, the form
 # falls back to opening the visitor's email app. The key is safe to publish.
 CONTACT_FORM_KEY = "99a60d9d-b12d-4fb4-9698-efd55ea87664"
+# Apprentice Lyla's Tattoo Finder (/tattoo-finder-lyla) emails her own inbox. Web3Forms sends
+# each key's messages to the address the key was made for, so this key must be made with
+# Lyla's email at https://web3forms.com. The key is safe to publish.
+LYLA_FORM_KEY = "e87daf12-3afa-4fd6-8062-f9c4574edb42"
 GIFT_CARD_URL = "https://app.squareup.com/gift/MLNTE7CNZNKCY/order"
 
 # ---------------------------------------------------------------- images
@@ -795,10 +799,14 @@ def build_finder():
     """The Tattoo Finder (/tattoo-finder) is one self-contained page with its own styles,
     so it skips the site layout. It emails through the same Web3Forms key as the contact form."""
     raw = open(os.path.join(SRC, "finder", "tattoo-finder.html"), encoding="utf-8").read()
-    out_dir = os.path.join(DIST, "tattoo-finder")
-    os.makedirs(out_dir, exist_ok=True)
-    open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(
-        raw.replace("__FORM_KEY__", CONTACT_FORM_KEY))
+    # Same page twice: Alisha's (/tattoo-finder) and apprentice Lyla's (/tattoo-finder-lyla),
+    # which shows Lyla's prices and emails her inbox through her own Web3Forms key.
+    for folder, artist, key in (("tattoo-finder", "alisha", CONTACT_FORM_KEY),
+                                ("tattoo-finder-lyla", "lyla", LYLA_FORM_KEY)):
+        out_dir = os.path.join(DIST, folder)
+        os.makedirs(out_dir, exist_ok=True)
+        open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(
+            raw.replace("__FORM_KEY__", key).replace("__ARTIST__", artist))
 
 
 def write_extras(built):

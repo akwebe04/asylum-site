@@ -270,7 +270,13 @@ h1 em,h2 em{font-weight:600}
 var $=function(s){return document.querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var money=function(n){return '$'+Number(n).toLocaleString('en-US')};
-var EMAIL='asylum@theasylumink.com';
+/* One source, two finders: build.py writes /tattoo-finder (ARTIST alisha) and
+   /tattoo-finder-lyla (ARTIST lyla: apprentice prices, sends to Lyla's inbox). */
+var ARTIST='__ARTIST__';
+var LYLA=ARTIST==='lyla';
+var WHO=LYLA?'Lyla':'Alisha';
+var LYLA_EMAIL='lyla@theasylumink.com';
+var EMAIL=LYLA?LYLA_EMAIL:'asylum@theasylumink.com';
 /* Where the portfolio photos live (small versions; full size is one folder up). */
 var PHOTO_FOLDER='/assets/img/sm/';
 var FULL_FOLDER='/assets/img/';
@@ -280,7 +286,7 @@ var FULL_FOLDER='/assets/img/';
 var FORM_KEY='__FORM_KEY__';
 var FORM_ENDPOINT='https://api.web3forms.com/submit';
 var UPLOAD_ENDPOINT='/api/upload';
-var AIRTABLE_ENDPOINT='/api/inquiry';
+var AIRTABLE_ENDPOINT=LYLA?'':'/api/inquiry'; /* Lyla's inquiries go to her inbox only, not Alisha's Airtable */
 var pic=function(id){return PHOTO_FOLDER+id+'.webp'};
 var HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 
@@ -299,6 +305,7 @@ var PK={ /* name, what it is, price, per person? */
  posse:['Posse Package','One midi tattoo for 3 or 4 people',250,1],
  gang:['Girl Gang 5+','One midi-tattoo for 5 or more people',250,1]
 };
+if(LYLA){PK.midi[2]=50;PK.maxi[2]=75;PK.baby[2]=100;PK.mama[2]=150;PK.rod[2]=100;PK.rodmax[2]=150;PK.sleeve[2]=300}
 var TIER=['midi','maxi','baby','mama','big','full'];
 var SIZES=[
  {id:'xs',label:'Under 2 in',ref:'About a quarter, up to a matchbook',inch:1.6,tier:0},
@@ -409,7 +416,7 @@ var HEARD=['Instagram','TikTok','Google search','A friend or family member','Fac
 
 /* ---------- state ---------- */
 function tattoo(){return {idea:'',themes:[],likes:[],uploads:[],zone:null,side:null,size:null,inches:'',detail:null,tab:null}}
-function blank(){return {who:null,groupCount:3,groupSame:null,count:1,tattoos:[tattoo()],color:'bw',first:null,timing:null,date:'',notes:'',fn:'',ln:'',email:'',phone:'',heard:'',adult:false,woman:false,policy:false,step:0,mapView:'front',err:'',sent:false,sample:false}}
+function blank(){return {who:null,groupCount:3,groupSame:null,count:1,tattoos:[tattoo()],color:'bw',first:null,timing:null,date:'',notes:'',fn:'',ln:'',email:'',phone:'',heard:'',adult:false,woman:false,policy:false,okLyla:false,step:0,mapView:'front',err:'',sent:false,sample:false}}
 function sample(){
   var s=blank();
   s.sample=true;s.who='solo';s.count=2;
@@ -436,7 +443,7 @@ function steps(){
       a.push({k:'idea',i:i,sec:sec},{k:'look',i:i,sec:sec},{k:'spot',i:i,sec:sec});
       if(!isSleeve())a.push({k:'size',i:i,sec:sec});
     }
-    a.push({k:'details',sec:'A few details'},{k:'match',sec:'Your match'},{k:'send',sec:'Send to The Asylum'});
+    a.push({k:'details',sec:'A few details'},{k:'match',sec:'Your match'},{k:'send',sec:LYLA?'Send to Lyla':'Send to The Asylum'});
   }
   return a;
 }
@@ -449,7 +456,7 @@ function tierOf(t){
   return {tier:tr,bump:bump};
 }
 function match(){
-  var out={lines:[],total:null,label:null,per:null,flags:[],ready:false,bundle:false};
+  var out={lines:[],total:null,label:null,per:null,flags:[],ready:false,bundle:false,forAlisha:false};
   var F=out.flags;
   if(!S.who)return out;
   var T=S.tattoos;
@@ -457,9 +464,10 @@ function match(){
     var t=T[0],tt=tierOf(t),n=S.groupCount;
     if(!tt)return out;
     out.ready=true;out.bundle=true;
+    if(LYLA&&(n>=3||tt.tier>=4)){out.forAlisha=true;out.ready=false;return out}
     if(S.groupSame===false){
-      out.label='Group, different designs';out.per=250;out.total=250*n;
-      out.lines.push({n:n+' people, each with their own design',d:'Each person is quoted on her own design, starting at the Midi price',a:'from '+money(250)+' each'});
+      out.label='Group, different designs';out.per=PK.midi[2];out.total=PK.midi[2]*n;
+      out.lines.push({n:n+' people, each with their own design',d:'Each person is quoted on her own design, starting at the Midi price',a:'from '+money(PK.midi[2])+' each'});
       F.push({l:'warn',t:'Different designs for each person',d:'Group packages cover one shared design. Quote each person separately.'});
     }else if(n===2&&tt.tier<=1){
       var k=tt.tier===0?'rod':'rodmax';out.label=PK[k][0];out.total=PK[k][2];
@@ -481,7 +489,8 @@ function match(){
     var tiers=T.map(tierOf);
     if(tiers.some(function(x){return !x}))return out;
     out.ready=true;
-    var allSmall=T.length>1&&tiers.every(function(x){return x.tier===0})&&T.every(function(t){return t.detail!=='lots'});
+    if(LYLA&&tiers.some(function(x){return x.tier>=4})){out.forAlisha=true;out.ready=false;return out}
+    var allSmall=!LYLA&&T.length>1&&tiers.every(function(x){return x.tier===0})&&T.every(function(t){return t.detail!=='lots'});
     if(allSmall){
       out.bundle=true;out.label=PK.bevy[0];out.total=PK.bevy[2];
       out.lines.push({n:PK.bevy[0]+' ('+T.length+' tattoos)',d:PK.bevy[1],a:money(PK.bevy[2])});
@@ -492,7 +501,7 @@ function match(){
       out.total=sum;out.label=T.length>1?T.length+' tattoos':PK[TIER[tiers[0].tier]][0];
     }
     T.forEach(function(t,i){var tr=tiers[i],lab=T.length>1?'Tattoo '+(i+1)+': ':'';
-      if(tr.bump)F.push({l:'warn',t:lab+'Lots of detail at a small size',d:'Moved up one package. Alisha may suggest going a little bigger so the lines hold up.'});
+      if(tr.bump)F.push({l:'warn',t:lab+'Lots of detail at a small size',d:'Moved up one package. '+WHO+' may suggest going a little bigger so the lines hold up.'});
       if(t.detail==='simple'&&tr.tier>=2)F.push({l:'info',t:lab+'Big but simple',d:'Large pieces are priced for significant detail. You may want to quote this lower.'});
     });
   }
@@ -501,6 +510,7 @@ function match(){
     if(t.zone&&Z[t.zone].s==='no')F.push({l:'warn',t:lab+'Placement you don\'t do',d:Z[t.zone].n});
     if(!t.uploads.length&&!t.likes.length)F.push({l:'info',t:lab+'No inspiration picked',d:'Ask for a photo or two.'});
   });
+  if(!LYLA&&S.okLyla)F.push({l:'info',t:'OK to send to Lyla',d:'If you can\'t take this one, forward this email to '+LYLA_EMAIL+'.'});
   if(S.color==='color')F.push({l:'warn',t:'Was hoping for color',d:'Client saw the black-and-grey-only note. Worth a quick word in your reply.'});
   if(S.first===true)F.push({l:'info',t:'First tattoo',d:'Send what to expect and the prep guide up front.'});
   if(S.timing==='asap')F.push({l:'info',t:'Wants the next opening',d:'Offer your soonest date.'});
@@ -602,6 +612,9 @@ function vDetails(){
 }
 function vMatch(){
   var m=match();
+  if(m.forAlisha)return '<h2>This one is perfect for <em>Alisha</em></h2><p class="hint">As an apprentice, Lyla takes tattoos up to 8 inches, sticker sleeves and pairs. Larger pieces and groups of 3 or more go to Alisha.</p>'+
+   '<div class="note info"><div><b>Send this idea to Alisha instead.</b>Her Tattoo Finder asks the same questions.</div></div>'+
+   '<div class="row"><button class="btn" data-act="back">Back</button><a class="btn pink" href="/tattoo-finder">Go to Alisha\'s Tattoo Finder</a></div>';
   if(!m.ready)return '<h2>Almost there</h2><p class="hint">Pick a size for each tattoo and we\'ll match you to a package.</p>'+nav();
   var price=m.per&&S.who==='group'?money(m.per)+'<small style="font-size:.5em;color:var(--on-ink)"> per person</small>':money(m.total);
   var h='<h2>Here\'s your <em>match</em></h2><p class="hint">Based on your answers. We confirm the final price when we reply.</p>'+
@@ -609,7 +622,7 @@ function vMatch(){
    '<div class="match-b">'+m.lines.map(function(l){return '<div class="li"><div><b>'+esc(l.n)+'</b><span>'+esc(l.d)+'</span></div><div class="amt">'+l.a+'</div></div>'}).join('')+'</div></div>';
   if(m.save)h+='<div class="note info"><div>Booking these together as a Bevy saves '+money(m.save)+' compared with booking them one at a time.</div></div>';
   if(m.bundle)h+='<div class="note warn"><div><b>Only request tattoos you know you want.</b>If you book a bundle and decide on fewer tattoos at your appointment, you\'re still responsible for the bundle price.</div></div>';
-  h+='<p class="fine">You\'ll book with a non-refundable deposit once we reply. You can reschedule once with 72+ hours\' notice. <a href="https://www.theasylumink.com/faqs#deposits" target="_blank" rel="noopener">Deposit policy</a> &middot; <a href="https://www.theasylumink.com/servicesandpricing" target="_blank" rel="noopener">All prices</a></p>';
+  h+='<p class="fine">You\'ll book with a non-refundable deposit once we reply. You can reschedule once with 72+ hours\' notice. <a href="https://www.theasylumink.com/faqs#deposits" target="_blank" rel="noopener">Deposit policy</a> &middot; <a href="https://www.theasylumink.com/'+(LYLA?'apprentice-lyla-perkins':'servicesandpricing')+'" target="_blank" rel="noopener">All prices</a></p>';
   return h+nav('Looks good');
 }
 function vSend(){
@@ -620,8 +633,9 @@ function vSend(){
    '<label class="check"><input type="checkbox" id="c1" data-change="adult" '+(S.adult?'checked':'')+'><span>'+(S.who==='group'?'Everyone getting tattooed is 18 or older.':'I am 18 or older.')+'</span></label>'+
    '<label class="check"><input type="checkbox" id="c2" data-change="woman" '+(S.woman?'checked':'')+'><span>'+(S.who==='group'?'Everyone getting tattooed identifies as a woman.':'I identify as a woman.')+' <span style="color:var(--muted)">The Asylum is a women-only studio.</span></span></label>'+
    '<label class="check"><input type="checkbox" id="c3" data-change="policy" '+(S.policy?'checked':'')+'><span>I\'ve read <a href="https://www.theasylumink.com/faqs" target="_blank" rel="noopener">Before You Book</a> and the deposit policy.</span></label>'+
+   (LYLA?'':'<label class="check"><input type="checkbox" id="c4" data-change="okLyla" '+(S.okLyla?'checked':'')+'><span>If Alisha can\'t take my tattoo, please pass it to Apprentice Lyla. <a href="/apprentice-lyla-perkins" target="_blank" rel="noopener">See Lyla\'s prices</a> <span style="color:var(--muted)">Optional</span></span></label>')+
    '<p class="err" id="err">'+esc(S.err)+'</p>'+
-   '<div class="row"><button class="btn" data-act="back">Back</button><button class="btn pink" data-act="submit">Send to The Asylum</button></div>';
+   '<div class="row"><button class="btn" data-act="back">Back</button><button class="btn pink" data-act="submit">'+(LYLA?'Send to Lyla':'Send to The Asylum')+'</button></div>';
 }
 function vDone(){
   return '<div class="done"><div class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Sent. <em>Thank you, '+esc(S.fn||'friend')+'.</em></h2>'+
@@ -697,7 +711,7 @@ function emailView(){
   }).join('');
   var who=S.who==='group'?'Group of '+S.groupCount+(S.groupSame===false?', each with her own design':', one shared design'):isSleeve()?'Solo, sticker sleeve':'Solo, '+S.count+' tattoo'+(S.count>1?'s':'');
   return '<div class="mail" aria-label="Email preview"><div class="mail-meta">'+
-   '<div><span>From</span><b>The Asylum Tattoo Finder</b></div><div><span>To</span><b>'+EMAIL+'</b></div>'+
+   '<div><span>From</span><b>'+(LYLA?'Lyla\'s Tattoo Finder':'The Asylum Tattoo Finder')+'</b></div><div><span>To</span><b>'+EMAIL+'</b></div>'+
    '<div><span>Reply-to</span><b>'+esc(S.email||'(client email)')+'</b></div><div><span>Subject</span><b>'+esc(subj)+'</b></div></div>'+
    '<div class="mail-body">'+
    '<section><h3>Suggested package</h3>'+(m.ready?'<div class="pk"><strong>'+esc(m.label)+'</strong><span class="p">'+(m.per&&S.who==='group'?money(m.per)+' each, '+money(m.total)+' total':money(m.total))+'</span></div>'+(m.lines.length>1?'<div style="margin-top:8px;font-size:14px;color:var(--muted)">'+m.lines.map(function(l){return esc(l.n)+': '+l.a}).join(' &middot; ')+'</div>':''):'<p style="margin:0;color:var(--muted)">Not enough answers yet.</p>')+'</section>'+
@@ -715,8 +729,8 @@ function render(){
   syncT();
   var main=$('#main');
   if(VIEW==='email'){
-    $('#lede').textContent='This is the email Alisha receives the moment a client taps Send. Everything she needs to reply, in one place.';
-    main.innerHTML='<h2 style="margin-top:4px">What Alisha <em>gets</em></h2>'+emailView()+'<div class="row"><button class="btn" data-act="view" data-v="client">Back to the client view</button></div>';
+    $('#lede').textContent='This is the email '+WHO+' receives the moment a client taps Send. Everything she needs to reply, in one place.';
+    main.innerHTML='<h2 style="margin-top:4px">What '+WHO+' <em>gets</em></h2>'+emailView()+'<div class="row"><button class="btn" data-act="view" data-v="client">Back to the client view</button></div>';
   }else{
     $('#lede').textContent='A few easy questions, about three minutes. We read every answer before we reply, so the more you share, the better your design.';
     if(S.sent){main.innerHTML='<section class="card">'+vDone()+'</section>'}
@@ -808,7 +822,7 @@ function plainEmail(){
   L.push('','WORTH KNOWING');
   if(m.flags.length)m.flags.forEach(function(f){L.push((f.l==='warn'?'(!) ':'(i) ')+f.t+'. '+f.d)});else L.push('Nothing unusual. A straightforward booking.');
   if(S.photoFail)L.push('(!) Some of the client\'s photos failed to upload. Ask her to send them in her reply.');
-  if(S.airtableErr)L.push('(!) This inquiry did not save to Airtable: '+S.airtableErr);
+  if(S.airtableErr&&AIRTABLE_ENDPOINT)L.push('(!) This inquiry did not save to Airtable: '+S.airtableErr);
   var who=S.who==='group'?'Group of '+S.groupCount+(S.groupSame===false?', each with her own design':', one shared design'):isSleeve()?'Solo, sticker sleeve':'Solo, '+S.count+' tattoo'+(S.count>1?'s':'');
   L.push('','CLIENT');
   line('Name',nm);line('Email',S.email);line('Phone',S.phone);line('Booking',who);
@@ -855,11 +869,12 @@ function sendInquiry(){
   return uploadAll().then(function(){
     S.photoFail=S.tattoos.some(function(t){return t.uploads.some(function(u){return u.failed})});
     var m=match(),nm=(S.fn+' '+S.ln).trim(),first=S.tattoos[0];
-    var subj='Tattoo inquiry: '+(m.ready?m.label:'New request')+' · '+nm+(first&&first.zone?' · '+placeLabel(first).toLowerCase():'');
+    var subj=(LYLA?'Lyla tattoo inquiry: ':'Tattoo inquiry: ')+(m.ready?m.label:'New request')+' · '+nm+(first&&first.zone?' · '+placeLabel(first).toLowerCase():'');
     /* Save the Airtable card first (waiting at most 10 seconds). It never blocks the email:
        if it fails, the email says why, so the problem is easy to spot. */
     var at=new Promise(function(ok){
       var done=false,fin=function(v){if(!done){done=true;ok(v)}};
+      if(!AIRTABLE_ENDPOINT)return fin('');
       setTimeout(function(){fin('no answer from the website within 10 seconds')},10000);
       try{
         fetch(AIRTABLE_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(airtableRecord(m,nm))})
@@ -872,7 +887,7 @@ function sendInquiry(){
     return at.then(function(atErr){
       S.airtableErr=atErr;
       return fetch(FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
-        access_key:FORM_KEY,subject:subj,from_name:'The Asylum Tattoo Finder',replyto:S.email,
+        access_key:FORM_KEY,subject:subj,from_name:LYLA?'Lyla\'s Tattoo Finder':'The Asylum Tattoo Finder',replyto:S.email,
         name:nm,email:S.email,phone:S.phone,message:plainEmail()
       })});
     });
@@ -887,11 +902,15 @@ document.addEventListener('input',function(e){
 });
 document.addEventListener('change',function(e){
   var t=e.target,c=t.dataset&&t.dataset.change;if(!c)return;
-  if(c==='adult'||c==='woman'||c==='policy'){S[c]=t.checked;return}
+  if(c==='adult'||c==='woman'||c==='policy'||c==='okLyla'){S[c]=t.checked;return}
   if(c==='heard'){S.heard=t.value;return}
   if(c==='zsel'){var tt=T(t.dataset.i);if(!t.value)return;tt.zone=t.value;if(!PAIRED[t.value])tt.side=null;else if(!tt.side)tt.side='R';S.mapView=(['nape','shoulderblade','spine','lowerback','backarm','outerforearm','backthigh','calf','behindear'].indexOf(t.value)>-1)?'back':'front';render();return}
   if(c==='up'){var tt2=T(t.dataset.i);Array.prototype.slice.call(t.files).forEach(function(f){if(tt2.uploads.length<4&&/^image\//.test(f.type))tt2.uploads.push({name:f.name,url:URL.createObjectURL(f),file:f})});S.err='';render()}
 });
+if(LYLA){
+  document.title="Lyla's Tattoo Finder | The Asylum, Lakeville MN";
+  var h1=document.querySelector('.head h1');if(h1)h1.innerHTML='Find your tattoo <em>with Lyla</em>';
+}
 render();
 })();
 </script>
