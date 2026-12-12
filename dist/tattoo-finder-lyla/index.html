@@ -618,7 +618,7 @@ function vMatch(){
    '<div class="row"><button class="btn" data-act="back">Back</button><a class="btn pink" href="/tattoo-finder">Go to Alisha\'s Tattoo Finder</a></div>';
   if(!m.ready)return '<h2>Almost there</h2><p class="hint">Pick a size for each tattoo and we\'ll match you to a package.</p>'+nav();
   var price=m.per&&S.who==='group'?money(m.per)+'<small style="font-size:.5em;color:var(--on-ink)"> per person</small>':money(m.total);
-  var h='<h2>Here\'s your <em>match</em></h2><p class="hint">Based on your answers. We confirm the final price when we reply.'+(LYLA?' '+esc(LYLA_NOTE):'')+'</p>'+
+  var h='<h2>Here\'s your <em>match</em></h2><p class="hint">Based on your answers. We confirm the final price when we reply.</p>'+(LYLA?'<div class="note info"><div><b>'+esc(LYLA_NOTE)+'</b></div></div>':'')+
    '<div class="match"><div class="match-h"><small>Sounds like</small><strong>'+esc(m.label)+'</strong><div class="price">'+price+'</div>'+(m.per&&S.who==='group'?'<small style="color:var(--on-ink);letter-spacing:0;text-transform:none;font-weight:600">'+money(m.total)+' for '+S.groupCount+' people</small>':'')+'</div>'+
    '<div class="match-b">'+m.lines.map(function(l){return '<div class="li"><div><b>'+esc(l.n)+'</b><span>'+esc(l.d)+'</span></div><div class="amt">'+l.a+'</div></div>'}).join('')+'</div></div>';
   if(m.save)h+='<div class="note info"><div>Booking these together as a Bevy saves '+money(m.save)+' compared with booking them one at a time.</div></div>';
@@ -733,7 +733,7 @@ function render(){
     $('#lede').textContent='This is the email '+WHO+' receives the moment a client taps Send. Everything she needs to reply, in one place.';
     main.innerHTML='<h2 style="margin-top:4px">What '+WHO+' <em>gets</em></h2>'+emailView()+'<div class="row"><button class="btn" data-act="view" data-v="client">Back to the client view</button></div>';
   }else{
-    $('#lede').textContent=(LYLA?LYLA_NOTE+' ':'')+'A few easy questions, about three minutes. We read every answer before we reply, so the more you share, the better your design.';
+    $('#lede').innerHTML=(LYLA?'<strong style="display:block;margin-bottom:8px;padding:12px 16px;border-left:4px solid var(--pink);background:#fff;border-radius:8px;color:var(--ink);font-weight:800">'+esc(LYLA_NOTE)+'</strong>':'')+'A few easy questions, about three minutes. We read every answer before we reply, so the more you share, the better your design.';
     if(S.sent){main.innerHTML='<section class="card">'+vDone()+'</section>'}
     else{
       var st=steps();if(S.step>=st.length)S.step=st.length-1;var s=st[S.step];
