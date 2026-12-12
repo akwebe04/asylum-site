@@ -634,7 +634,7 @@ function vSend(){
    '<label class="check"><input type="checkbox" id="c1" data-change="adult" '+(S.adult?'checked':'')+'><span>'+(S.who==='group'?'Everyone getting tattooed is 18 or older.':'I am 18 or older.')+'</span></label>'+
    '<label class="check"><input type="checkbox" id="c2" data-change="woman" '+(S.woman?'checked':'')+'><span>'+(S.who==='group'?'Everyone getting tattooed identifies as a woman.':'I identify as a woman.')+' <span style="color:var(--muted)">The Asylum is a women-only studio.</span></span></label>'+
    '<label class="check"><input type="checkbox" id="c3" data-change="policy" '+(S.policy?'checked':'')+'><span>I\'ve read <a href="https://www.theasylumink.com/faqs" target="_blank" rel="noopener">Before You Book</a> and the deposit policy.</span></label>'+
-   (LYLA?'':'<label class="check"><input type="checkbox" id="c4" data-change="okLyla" '+(S.okLyla?'checked':'')+'><span>If Alisha can\'t take my tattoo, please pass it to Apprentice Lyla. <a href="/apprentice-lyla-perkins" target="_blank" rel="noopener">See Lyla\'s prices</a> <span style="color:var(--muted)">Optional</span></span></label>')+
+   (LYLA?'':'<label class="check"><input type="checkbox" id="c4" data-change="okLyla" '+(S.okLyla?'checked':'')+'><span>If Alisha declines my tattoo, send my inquiry to Apprentice Lyla so she can look it over too. Lyla will approve or decline it herself. <a href="/apprentice-lyla-perkins" target="_blank" rel="noopener">See Lyla\'s prices</a> <span style="color:var(--muted)">Optional</span></span></label>')+
    '<p class="err" id="err">'+esc(S.err)+'</p>'+
    '<div class="row"><button class="btn" data-act="back">Back</button><button class="btn pink" data-act="submit">'+(LYLA?'Send to Lyla':'Send to The Asylum')+'</button></div>';
 }
@@ -642,6 +642,7 @@ function vDone(){
   return '<div class="done"><div class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Sent. <em>Thank you, '+esc(S.fn||'friend')+'.</em></h2>'+
    '<p class="hint">We have your ideas, your favorite pieces and your photos. Here\'s what happens next:</p>'+
    '<ol class="steps3"><li><span>We read your inquiry and reply from <b>'+EMAIL+'</b>, usually within a few days.</span></li><li><span>We confirm the design, size and price.</span></li><li><span>You book your date on Square with a non-refundable deposit.</span></li></ol>'+
+   (!LYLA&&S.okLyla?'<div class="note info" style="margin-top:20px"><div><b>If Alisha declines your tattoo,</b>your inquiry will go to Apprentice Lyla to look over too. She\'ll reply from '+LYLA_EMAIL+'.</div></div>':'')+
    (S.photoFail?'<div class="note warn" style="margin-top:20px"><div><b>Your photos didn\'t come through.</b>Everything else was sent. When we reply, just reply back with your photos attached.</div></div>':'')+
    '<div class="row"><button class="btn" data-act="reset">Start a new inquiry</button><a class="btn pink" href="/">Back to the website</a></div></div>';
 }
