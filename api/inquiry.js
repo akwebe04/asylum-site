@@ -16,6 +16,7 @@ const STATUSES = [["New", "blueLight2"], ["Approved", "greenLight2"], ["Declined
 
 const FIELDS = [
   { name: "Name", type: "singleLineText" },
+  { name: "Artist", type: "singleSelect", options: { choices: [{ name: "Alisha", color: "pinkLight2" }, { name: "Lyla", color: "yellowLight2" }] } },
   { name: "Status", type: "singleSelect", options: { choices: STATUSES.map(([name, color]) => ({ name, color })) } },
   { name: "Submitted", type: "date", options: { dateFormat: { name: "us" } } },
   { name: "Package", type: "singleLineText" },
@@ -134,6 +135,7 @@ module.exports = async function handler(req, res) {
   for (const k of TEXT) {
     if (typeof d[k] === "string" && d[k].trim()) fields[k] = d[k].trim().slice(0, 20000);
   }
+  fields.Artist = d.Artist === "Lyla" ? "Lyla" : "Alisha"; // which Tattoo Finder it came from
   if (Number.isFinite(d.Price) && d.Price > 0 && d.Price < 100000) fields.Price = Math.round(d.Price);
   const host = process.env.SITE_HOST || req.headers["x-forwarded-host"] || req.headers.host;
   const insp = (Array.isArray(d.Inspiration) ? d.Inspiration : []).filter((id) => PORTFOLIO_ID.test(id)).slice(0, 60);

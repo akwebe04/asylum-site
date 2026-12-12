@@ -275,6 +275,7 @@ var money=function(n){return '$'+Number(n).toLocaleString('en-US')};
 var ARTIST='__ARTIST__';
 var LYLA=ARTIST==='lyla';
 var WHO=LYLA?'Lyla':'Alisha';
+var LYLA_NOTE="Lyla is an apprentice, learning the art of tattooing under the mentorship of Alisha Perkins. That's why her prices are lower.";
 var LYLA_EMAIL='lyla@theasylumink.com';
 var EMAIL=LYLA?LYLA_EMAIL:'asylum@theasylumink.com';
 /* Where the portfolio photos live (small versions; full size is one folder up). */
@@ -286,7 +287,7 @@ var FULL_FOLDER='/assets/img/';
 var FORM_KEY='__FORM_KEY__';
 var FORM_ENDPOINT='https://api.web3forms.com/submit';
 var UPLOAD_ENDPOINT='/api/upload';
-var AIRTABLE_ENDPOINT=LYLA?'':'/api/inquiry'; /* Lyla's inquiries go to her inbox only, not Alisha's Airtable */
+var AIRTABLE_ENDPOINT='/api/inquiry'; /* both finders save cards to the same table; the Artist column says whose it is */
 var pic=function(id){return PHOTO_FOLDER+id+'.webp'};
 var HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 
@@ -617,7 +618,7 @@ function vMatch(){
    '<div class="row"><button class="btn" data-act="back">Back</button><a class="btn pink" href="/tattoo-finder">Go to Alisha\'s Tattoo Finder</a></div>';
   if(!m.ready)return '<h2>Almost there</h2><p class="hint">Pick a size for each tattoo and we\'ll match you to a package.</p>'+nav();
   var price=m.per&&S.who==='group'?money(m.per)+'<small style="font-size:.5em;color:var(--on-ink)"> per person</small>':money(m.total);
-  var h='<h2>Here\'s your <em>match</em></h2><p class="hint">Based on your answers. We confirm the final price when we reply.</p>'+
+  var h='<h2>Here\'s your <em>match</em></h2><p class="hint">Based on your answers. We confirm the final price when we reply.'+(LYLA?' '+esc(LYLA_NOTE):'')+'</p>'+
    '<div class="match"><div class="match-h"><small>Sounds like</small><strong>'+esc(m.label)+'</strong><div class="price">'+price+'</div>'+(m.per&&S.who==='group'?'<small style="color:var(--on-ink);letter-spacing:0;text-transform:none;font-weight:600">'+money(m.total)+' for '+S.groupCount+' people</small>':'')+'</div>'+
    '<div class="match-b">'+m.lines.map(function(l){return '<div class="li"><div><b>'+esc(l.n)+'</b><span>'+esc(l.d)+'</span></div><div class="amt">'+l.a+'</div></div>'}).join('')+'</div></div>';
   if(m.save)h+='<div class="note info"><div>Booking these together as a Bevy saves '+money(m.save)+' compared with booking them one at a time.</div></div>';
@@ -732,7 +733,7 @@ function render(){
     $('#lede').textContent='This is the email '+WHO+' receives the moment a client taps Send. Everything she needs to reply, in one place.';
     main.innerHTML='<h2 style="margin-top:4px">What '+WHO+' <em>gets</em></h2>'+emailView()+'<div class="row"><button class="btn" data-act="view" data-v="client">Back to the client view</button></div>';
   }else{
-    $('#lede').textContent='A few easy questions, about three minutes. We read every answer before we reply, so the more you share, the better your design.';
+    $('#lede').textContent=(LYLA?LYLA_NOTE+' ':'')+'A few easy questions, about three minutes. We read every answer before we reply, so the more you share, the better your design.';
     if(S.sent){main.innerHTML='<section class="card">'+vDone()+'</section>'}
     else{
       var st=steps();if(S.step>=st.length)S.step=st.length-1;var s=st[S.step];
@@ -852,7 +853,7 @@ function airtableRecord(m,nm){
   var flags=m.flags.map(function(f){return f.t+'. '+f.d});
   if(S.photoFail)flags.push('Some photos failed to upload. Ask her to send them in her reply.');
   return {
-    Name:nm,Email:S.email,Phone:S.phone,
+    Name:nm,Artist:LYLA?'Lyla':'Alisha',Email:S.email,Phone:S.phone,
     Package:m.ready?m.label:'',Price:m.ready?m.total:null,
     Idea:T.map(function(t,i){return pre(i)+t.idea.trim()}).join('\n\n'),
     Placement:T.map(function(t,i){return pre(i)+placeLabel(t)}).join(' · '),
