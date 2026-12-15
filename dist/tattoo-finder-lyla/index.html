@@ -491,7 +491,7 @@ function match(){
     if(tiers.some(function(x){return !x}))return out;
     out.ready=true;
     if(LYLA&&tiers.some(function(x){return x.tier>=4})){out.forAlisha=true;out.ready=false;return out}
-    var allSmall=T.length>1&&tiers.every(function(x){return x.tier===0})&&T.every(function(t){return t.detail!=='lots'})&&T.length*PK.midi[2]>=PK.bevy[2]; /* never suggest a Bevy that costs more than the tattoos one by one */
+    var allSmall=T.length>1&&tiers.every(function(x){return x.tier===0})&&T.every(function(t){return t.detail!=='lots'});
     if(allSmall){
       out.bundle=true;out.label=PK.bevy[0];out.total=PK.bevy[2];
       out.lines.push({n:PK.bevy[0]+' ('+T.length+' tattoos)',d:PK.bevy[1],a:money(PK.bevy[2])});
