@@ -21,6 +21,10 @@
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
     {
+      "source": "/apprentice-lyla-perkins",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
       "source": "/the-heard",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
