@@ -30,7 +30,7 @@ def asset_version(rel):
         return hashlib.md5(fh.read()).hexdigest()[:10]
 
 
-INQUIRY = "https://form.jotform.com/260115672320143"
+INQUIRY = "https://form.jotform.com/262864017635158"
 EMAIL = "asylum@theasylumink.com"
 EMAIL_ALISHA = "alisha@theasylumink.com"
 MAPS = "https://maps.app.goo.gl/6CHLncUdtVCETg2j7"
