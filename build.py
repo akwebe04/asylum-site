@@ -30,7 +30,9 @@ def asset_version(rel):
         return hashlib.md5(fh.read()).hexdigest()[:10]
 
 
-INQUIRY = "https://form.jotform.com/262864017635158"
+# Every Inquire button opens the Tattoo Finder. A page can point its header, menu and sticky
+# buttons somewhere else with an "inquiry:" line at the top (Lyla's page does).
+INQUIRY = "/tattoo-finder"
 EMAIL = "asylum@theasylumink.com"
 EMAIL_ALISHA = "alisha@theasylumink.com"
 MAPS = "https://maps.app.goo.gl/6CHLncUdtVCETg2j7"
@@ -256,7 +258,7 @@ def cta(title="Ready for some <em>ink therapy?</em>", text="Fill out an inquiry 
     <p class="eyebrow">{icon("spade")} {eyebrow}</p>
     <h2 id="cta-title">{title}</h2>
     <p class="lede">{text}</p>
-    <div class="btn-row"><a class="btn" href="{href}" target="_blank" rel="noopener">{label} {icon("arrow", "i--arrow")}</a></div>
+    <div class="btn-row"><a class="btn" href="{href}">{label} {icon("arrow", "i--arrow")}</a></div>
   </div>
 </section>'''
 
@@ -544,7 +546,7 @@ def business():
         "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": n, "value": True}
                            for n in ("Appointment only", "Women only studio", "Room for groups and a support person")],
         "potentialAction": {"@type": "ReserveAction", "name": "Tattoo inquiry",
-                            "target": {"@type": "EntryPoint", "urlTemplate": INQUIRY}},
+                            "target": {"@type": "EntryPoint", "urlTemplate": SITE_URL + INQUIRY}},
         "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Tattoo packages", "itemListElement": [
             {"@type": "Offer", "itemOffered": {"@type": "Service", "name": n, "description": d},
              "priceSpecification": {"@type": "PriceSpecification", "price": p, "priceCurrency": "USD",
@@ -639,6 +641,7 @@ def layout(page, body):
     ld = structured_data(page, body, canonical, og_img)
     year = datetime.date.today().year
     hidden = page.get("hidden") == "yes"  # unlisted page: noindex, no sitemap, no Heard band/pop-up
+    inquiry = page.get("inquiry") or INQUIRY
     return f'''<!doctype html>
 <html lang="en-US">
 <head>
@@ -679,13 +682,13 @@ def layout(page, body):
   <div class="wrap">
     <a class="brand" href="/" aria-label="The Asylum home page"><img src="/assets/logo-black.png" alt="The Asylum" width="800" height="663"></a>
     <nav class="nav" aria-label="Main"><ul>{nav_html(active, slug)}</ul></nav>
-    <div class="header-cta"><a class="btn btn--pink" href="{INQUIRY}" target="_blank" rel="noopener">Inquire {icon("arrow", "i--arrow")}</a></div>
+    <div class="header-cta"><a class="btn btn--pink" href="{inquiry}">Inquire{icon("arrow", "i--arrow")}</a></div>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu"><span class="label">Menu</span><span class="bars" aria-hidden="true"></span></button>
   </div>
 </header>
 <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
   {mobile_nav_html(slug)}
-  <a class="btn btn--pink" href="{INQUIRY}" target="_blank" rel="noopener">Start your inquiry {icon("arrow", "i--arrow")}</a>
+  <a class="btn btn--pink" href="{inquiry}">Start your inquiry{icon("arrow", "i--arrow")}</a>
 </nav>
 <main id="main">
 {body}
@@ -737,7 +740,7 @@ def layout(page, body):
     </div>
   </div>
 </footer>
-<div class="sticky-cta"><a class="btn btn--pink" href="{INQUIRY}" target="_blank" rel="noopener">Start your inquiry {icon("arrow", "i--arrow")}</a></div>
+<div class="sticky-cta"><a class="btn btn--pink" href="{inquiry}">Start your inquiry{icon("arrow", "i--arrow")}</a></div>
 <dialog class="lightbox" id="lightbox" aria-label="Image viewer">
   <span class="lb-count"></span>
   <figure><img alt=""><figcaption></figcaption></figure>
@@ -858,7 +861,7 @@ def write_extras(built):
 - Who: tattoos only those who identify as women. 18 or older only (Minnesota law). Children are not allowed in the studio unless okayed by The Asylum ahead of time.
 - Style: fine line, black and greyscale; very small amounts of color.
 - Placements not offered: ribs, feet, stomach, sternum, neck, fingers (hands are fine).
-- How to book: submit the tattoo inquiry form ({INQUIRY}), wait for a reply, then book and pay a non-refundable deposit. One reschedule allowed with 72+ hours' notice; under 24 hours is charged 50%; no-shows 100%.
+- How to book: submit the tattoo inquiry form ({SITE_URL}{INQUIRY}), wait for a reply, then book and pay a non-refundable deposit. One reschedule allowed with 72+ hours' notice; under 24 hours is charged 50%; no-shows 100%.
 - Design: Alisha creates the design before the appointment and reviews it with the client before starting.
 - Groups: matching tattoos for pairs and groups of 5+; the studio has room for groups and a support person.
 - Gift cards available online: https://app.squareup.com/gift/MLNTE7CNZNKCY/order
