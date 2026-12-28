@@ -138,3 +138,4 @@ Done: the contact form sends through Web3Forms to asylum@theasylumink.com (key i
 managed in the Web3Forms dashboard; tested 2026-11-20); gift cards go to Square (`GIFT_CARD_URL` in `build.py`); the age policy is consistent
 everywhere (under 18 cannot be tattooed in Minnesota; children in the studio only if okayed ahead of time).
 
+
