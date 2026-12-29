@@ -45,6 +45,7 @@ so existing links and Google rankings carry over. `dist/` also gets `sitemap.xml
 | Booking | Before You Book | `/faqs` | Essentials, prep, health check, deposits (`#deposits`), all FAQs |
 | Booking | How to Book & Contact | `/booking-contact` | Inquiry tips, contact, map |
 | Booking | Aftercare | `/pre-post-care` | After the appointment only |
+| The Heard | The Asylum Heard | `/the-heard` | Signup for pin-up events, monthly giving (`HEARD_GIVING` in `build.py`) |
 | Gift Cards | Gift Cards | `/gift-cards` | |
 | footer | Blog + 5 posts | `/blog`, `/post/...` | Evergreen guides |
 
