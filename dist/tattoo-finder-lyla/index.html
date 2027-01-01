@@ -824,6 +824,7 @@ function plainEmail(){
   L.push('','WORTH KNOWING');
   if(m.flags.length)m.flags.forEach(function(f){L.push((f.l==='warn'?'(!) ':'(i) ')+f.t+'. '+f.d)});else L.push('Nothing unusual. A straightforward booking.');
   if(S.photoFail)L.push('(!) Some of the client\'s photos failed to upload. Ask her to send them in her reply.');
+  if(S.airtableLeftOut)L.push('(!) Saved to Airtable, but these columns were left out: '+S.airtableLeftOut);
   if(S.airtableErr&&AIRTABLE_ENDPOINT)L.push('(!) This inquiry did not save to Airtable: '+S.airtableErr);
   var who=S.who==='group'?'Group of '+S.groupCount+(S.groupSame===false?', each with her own design':', one shared design'):isSleeve()?'Solo, sticker sleeve':'Solo, '+S.count+' tattoo'+(S.count>1?'s':'');
   L.push('','CLIENT');
@@ -872,16 +873,16 @@ function sendInquiry(){
     S.photoFail=S.tattoos.some(function(t){return t.uploads.some(function(u){return u.failed})});
     var m=match(),nm=(S.fn+' '+S.ln).trim(),first=S.tattoos[0];
     var subj=(LYLA?'Lyla tattoo inquiry: ':'Tattoo inquiry: ')+(m.ready?m.label:'New request')+' · '+nm+(first&&first.zone?' · '+placeLabel(first).toLowerCase():'');
-    /* Save the Airtable card first (waiting at most 10 seconds). It never blocks the email:
+    /* Save the Airtable card first (waiting at most 20 seconds). It never blocks the email:
        if it fails, the email says why, so the problem is easy to spot. */
     var at=new Promise(function(ok){
       var done=false,fin=function(v){if(!done){done=true;ok(v)}};
       if(!AIRTABLE_ENDPOINT)return fin('');
-      setTimeout(function(){fin('no answer from the website within 10 seconds')},10000);
+      setTimeout(function(){fin('no answer from the website within 20 seconds')},20000);
       try{
         fetch(AIRTABLE_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(airtableRecord(m,nm))})
           .then(function(r){return r.json().catch(function(){return {}}).then(function(j){
-            if(r.ok&&j.ok){S.airtableLink=j.link||'';return fin('')}
+            if(r.ok&&j.ok){S.airtableLink=j.link||'';S.airtableLeftOut=(j.leftOut||[]).join('; ');return fin('')}
             var d=j.detail||{};fin((j.error||('error '+r.status))+(d.step?' (step: '+d.step+')':'')+(d.status?' ['+d.status+']':'')+(d.why?': '+d.why:''));
           })},function(e){fin('could not reach the website: '+(e&&e.message||e))});
       }catch(e){fin(String(e))}

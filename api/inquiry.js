@@ -107,6 +107,15 @@ async function ensureSchema(token, base) {
   return { ok: true, names, skipped };
 }
 
+// Which of our fields an Airtable error is about. Airtable quotes either the column's name or the value it refused.
+function blamedField(fields, why) {
+  const quoted = (why.match(/"+([^"]+)"+/g) || []).map((q) => q.replace(/"/g, ""));
+  return Object.keys(fields).find((k) => {
+    const column = (namesCache && namesCache[k]) || k;
+    return quoted.some((q) => norm(q) === norm(column) || q === fields[k]);
+  });
+}
+
 // Our field names -> the table's own. Before the table has been looked up, use ours as they are.
 function toColumns(fields) {
   if (!namesCache) return fields;
@@ -169,12 +178,13 @@ module.exports = async function handler(req, res) {
   if (photos.length) fields["Client photos"] = photos.map((url) => ({ url }));
   if (!fields.Name || !fields.Email) return res.status(400).json({ error: "Missing name or email" });
 
-  const create = () =>
+  const create = (f = fields) =>
     airtable(token, `/${baseId}/${encodeURIComponent(TABLE)}`, {
       method: "POST",
-      body: JSON.stringify({ records: [{ fields: toColumns(fields) }], typecast: true }),
+      body: JSON.stringify({ records: [{ fields: toColumns(f) }], typecast: true }),
     });
 
+  const leftOut = [];
   try {
     let r = await create();
     if (!r.ok && [403, 404, 422].includes(r.status)) {
@@ -184,7 +194,27 @@ module.exports = async function handler(req, res) {
         console.error("Airtable setup failed", sc);
         return res.status(502).json({ error: "Couldn't set up the Airtable table", detail: sc });
       }
+      leftOut.push(...sc.skipped.filter((x) => x.field in fields).map((x) => `${x.field} (${x.why || x.status})`));
       r = await create();
+      // Still refused: leave out the column Airtable complains about and try again, so one bad
+      // column can't lose the whole inquiry. The full text is always in "Full inquiry" and the email.
+      const keep = { ...fields };
+      for (let i = 0; i < 6 && r.status === 422; i++) {
+        const why = short(r.json);
+        const bad = blamedField(keep, why);
+        if (bad && bad !== "Name") {
+          leftOut.push(`${bad} (${why})`);
+          delete keep[bad];
+        } else {
+          const core = ["Name", "Email", "Artist", "Status", "Full inquiry"];
+          const extra = Object.keys(keep).filter((k) => !core.includes(k));
+          if (!extra.length) break;
+          leftOut.push(`${extra.join(", ")} (${why})`);
+          extra.forEach((k) => delete keep[k]);
+        }
+        r = await create(keep);
+      }
+      if (leftOut.length) console.error("Airtable saved without", leftOut);
     }
     if (!r.ok) {
       console.error("Airtable record failed", r.status, r.json);
@@ -211,7 +241,7 @@ module.exports = async function handler(req, res) {
         if (!p.ok) console.error("Airtable link save failed", p.status, p.json);
       }
     } catch (e) {}
-    return res.status(200).json({ ok: true, link });
+    return res.status(200).json({ ok: true, link, leftOut });
   } catch (e) {
     console.error("Airtable error", e);
     return res.status(502).json({ error: "Couldn't save to Airtable" });
