@@ -45,7 +45,6 @@ so existing links and Google rankings carry over. `dist/` also gets `sitemap.xml
 | Booking | Before You Book | `/faqs` | Essentials, prep, health check, deposits (`#deposits`), all FAQs |
 | Booking | How to Book & Contact | `/booking-contact` | Inquiry tips, contact, map |
 | Booking | Aftercare | `/pre-post-care` | After the appointment only |
-| The Heard | The Asylum Heard | `/the-heard` | Signup for pin-up events, monthly giving (`HEARD_GIVING` in `build.py`) |
 | Gift Cards | Gift Cards | `/gift-cards` | |
 | footer | Blog + 5 posts | `/blog`, `/post/...` | Evergreen guides |
 
@@ -138,5 +137,4 @@ What the domain's public DNS showed on 2026-11-20:
 Done: the contact form sends through Web3Forms to asylum@theasylumink.com (key in `CONTACT_FORM_KEY`,
 managed in the Web3Forms dashboard; tested 2026-11-20); gift cards go to Square (`GIFT_CARD_URL` in `build.py`); the age policy is consistent
 everywhere (under 18 cannot be tattooed in Minnesota; children in the studio only if okayed ahead of time).
-
 

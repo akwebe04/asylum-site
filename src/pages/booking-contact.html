@@ -12,7 +12,7 @@ image: 0174d0-e02d48fada
       <h1>Book a <em>Tattoo</em></h1>
       <p class="lede">How to book: complete an inquiry form and wait for a response from The Asylum before booking an appointment.</p>
       <div class="callout" style="margin-top:24px">{{icon("heart")}}<p><strong>We only tattoo those who identify as women.</strong></p></div>
-      <div class="btn-row"><a class="btn btn--pink" href="{{INQUIRY}}">Inquire now {{icon("arrow", "i--arrow")}}</a></div>
+      <div class="btn-row"><a class="btn btn--pink" href="{{INQUIRY}}" target="_blank" rel="noopener">Inquire now {{icon("arrow", "i--arrow")}}</a></div>
       <p class="muted" style="margin-top:20px; font-size:var(--fs-sm)">Please review <a href="/faqs">Before You Book</a> and <a href="/servicesandpricing">Pricing</a> before booking your appointment.</p>
     </div>
     <div class="media">{{img("0174d0-e02d48fada", size="lg", eager=True)}}</div>
@@ -72,7 +72,7 @@ image: 0174d0-e02d48fada
           <div class="field"><label for="f-last">Last name</label><input id="f-last" name="last" autocomplete="family-name"></div>
         </div>
         <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
-        <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" required></textarea><p class="help">Tattoo ideas go in the <a href="{{INQUIRY}}">inquiry form</a>, not here.</p></div>
+        <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" required></textarea><p class="help">Tattoo ideas go in the <a href="{{INQUIRY}}" target="_blank" rel="noopener">inquiry form</a>, not here.</p></div>
         <button class="btn" type="submit" data-label="Send message">Send message {{icon("arrow", "i--arrow")}}</button>
         <p class="form-status" role="status" aria-live="polite"></p>
       </form>
