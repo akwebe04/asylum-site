@@ -65,31 +65,54 @@ async function readJson(req, limit) {
 
 const short = (j) => (j && j.error ? (typeof j.error === "string" ? j.error : [j.error.type, j.error.message].filter(Boolean).join(": ")) : "");
 
-// Make sure the table and every field exist: create the table if it's missing,
-// and add any field that isn't there yet (e.g. if someone made the table by hand).
-let schemaOk = false;
+// Airtable treats "OK to pass to Lyla" and "ok to pass to lyla " as the same column name, so match that way.
+const norm = (name) => String(name).normalize("NFKC").replace(/\s+/g, " ").trim().toLowerCase();
+
+// Look up the table and work out what each of our fields is really called there, creating the
+// table or any missing field. A field that can't be added is left out instead of blocking the inquiry.
+// Returns names: { our name: the column's actual name }.
 let tableIdCache = "";
+let namesCache = null;
 async function ensureSchema(token, base) {
-  if (schemaOk) return { ok: true };
   const meta = await airtable(token, `/meta/bases/${base}/tables`);
   if (!meta.ok) return { ok: false, step: "read base", status: meta.status, why: short(meta.json) };
   const table = (meta.json.tables || []).find((t) => t.name === TABLE);
+  const names = {};
+  const skipped = [];
   if (!table) {
     const made = await airtable(token, `/meta/bases/${base}/tables`, {
       method: "POST",
       body: JSON.stringify({ name: TABLE, description: "Inquiries from the Tattoo Finder on theasylumink.com", fields: FIELDS }),
     });
     if (!made.ok) return { ok: false, step: "create table", status: made.status, why: short(made.json) };
+    for (const f of FIELDS) names[f.name] = f.name;
+    tableIdCache = made.json.id || "";
   } else {
-    const have = new Set((table.fields || []).map((f) => f.name));
+    tableIdCache = table.id;
+    const have = new Map((table.fields || []).map((f) => [norm(f.name), f.name]));
     for (const f of FIELDS) {
-      if (have.has(f.name)) continue;
+      if (have.has(norm(f.name))) {
+        names[f.name] = have.get(norm(f.name));
+        continue;
+      }
       const add = await airtable(token, `/meta/bases/${base}/tables/${table.id}/fields`, { method: "POST", body: JSON.stringify(f) });
-      if (!add.ok) return { ok: false, step: `add field "${f.name}"`, status: add.status, why: short(add.json) };
+      if (add.ok) names[f.name] = f.name;
+      else {
+        console.error("Airtable field skipped", f.name, add.status, add.json);
+        skipped.push({ field: f.name, status: add.status, why: short(add.json) });
+      }
     }
   }
-  schemaOk = true;
-  return { ok: true };
+  namesCache = names;
+  return { ok: true, names, skipped };
+}
+
+// Our field names -> the table's own. Before the table has been looked up, use ours as they are.
+function toColumns(fields) {
+  if (!namesCache) return fields;
+  const out = {};
+  for (const [k, v] of Object.entries(fields)) if (namesCache[k]) out[namesCache[k]] = v;
+  return out;
 }
 
 module.exports = async function handler(req, res) {
@@ -111,7 +134,7 @@ module.exports = async function handler(req, res) {
         const t = (meta.json.tables || []).find((x) => x.name === TABLE);
         out.tableExists = !!t;
         out.tables = (meta.json.tables || []).map((x) => x.name);
-        if (t) out.missingFields = FIELDS.map((f) => f.name).filter((n) => !(t.fields || []).some((f) => f.name === n));
+        if (t) out.missingFields = FIELDS.map((f) => f.name).filter((n) => !(t.fields || []).some((f) => norm(f.name) === norm(n)));
       }
     }
     out.ok = !!(out.canReadBase && (out.tableExists ? !out.missingFields.length : true));
@@ -149,13 +172,13 @@ module.exports = async function handler(req, res) {
   const create = () =>
     airtable(token, `/${baseId}/${encodeURIComponent(TABLE)}`, {
       method: "POST",
-      body: JSON.stringify({ records: [{ fields }], typecast: true }),
+      body: JSON.stringify({ records: [{ fields: toColumns(fields) }], typecast: true }),
     });
 
   try {
     let r = await create();
     if (!r.ok && [403, 404, 422].includes(r.status)) {
-      // First inquiry (no table yet) or missing fields: fix the table, then try again.
+      // First inquiry (no table yet), or a field is missing or named a little differently: sort that out, then try again.
       const sc = await ensureSchema(token, baseId);
       if (!sc.ok) {
         console.error("Airtable setup failed", sc);
@@ -180,10 +203,9 @@ module.exports = async function handler(req, res) {
       // Save the link on the record too, so Airtable's own emails can include it (pick "Open request").
       if (link) {
         const patch = () =>
-          airtable(token, `/${baseId}/${encodeURIComponent(TABLE)}/${rec}`, { method: "PATCH", body: JSON.stringify({ fields: { "Open request": link } }) });
+          airtable(token, `/${baseId}/${encodeURIComponent(TABLE)}/${rec}`, { method: "PATCH", body: JSON.stringify({ fields: toColumns({ "Open request": link }) }) });
         let p = await patch();
         if (!p.ok && p.status === 422) {
-          schemaOk = false;
           if ((await ensureSchema(token, baseId)).ok) p = await patch();
         }
         if (!p.ok) console.error("Airtable link save failed", p.status, p.json);
