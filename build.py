@@ -30,6 +30,8 @@ def asset_version(rel):
         return hashlib.md5(fh.read()).hexdigest()[:10]
 
 
+# Where every Inquire button goes. A page can point its header, menu and sticky buttons
+# somewhere else with an "inquiry:" line at the top (Lyla's page does).
 INQUIRY = "https://form.jotform.com/260115672320143"
 EMAIL = "asylum@theasylumink.com"
 EMAIL_ALISHA = "alisha@theasylumink.com"
@@ -43,6 +45,10 @@ FACEBOOK = "https://www.facebook.com/theasyluminkmn"
 # Paste the free access key from https://web3forms.com here. Until it's set, the form
 # falls back to opening the visitor's email app. The key is safe to publish.
 CONTACT_FORM_KEY = "99a60d9d-b12d-4fb4-9698-efd55ea87664"
+# Apprentice Lyla's Tattoo Finder (/tattoo-finder-lyla) emails her own inbox. Web3Forms sends
+# each key's messages to the address the key was made for, so this key must be made with
+# Lyla's email at https://web3forms.com. The key is safe to publish.
+LYLA_FORM_KEY = "e87daf12-3afa-4fd6-8062-f9c4574edb42"
 GIFT_CARD_URL = "https://app.squareup.com/gift/MLNTE7CNZNKCY/order"
 
 # ---------------------------------------------------------------- images
@@ -636,6 +642,8 @@ def layout(page, body):
     ld = structured_data(page, body, canonical, og_img)
     year = datetime.date.today().year
     hidden = page.get("hidden") == "yes"  # unlisted page: noindex, no sitemap, no Heard band/pop-up
+    inquiry = page.get("inquiry") or INQUIRY
+    new_tab = ' target="_blank" rel="noopener"' if inquiry.startswith("http") else ""
     return f'''<!doctype html>
 <html lang="en-US">
 <head>
@@ -676,13 +684,13 @@ def layout(page, body):
   <div class="wrap">
     <a class="brand" href="/" aria-label="The Asylum home page"><img src="/assets/logo-black.png" alt="The Asylum" width="800" height="663"></a>
     <nav class="nav" aria-label="Main"><ul>{nav_html(active, slug)}</ul></nav>
-    <div class="header-cta"><a class="btn btn--pink" href="{INQUIRY}" target="_blank" rel="noopener">Inquire {icon("arrow", "i--arrow")}</a></div>
+    <div class="header-cta"><a class="btn btn--pink" href="{inquiry}"{new_tab}>Inquire {icon("arrow", "i--arrow")}</a></div>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu"><span class="label">Menu</span><span class="bars" aria-hidden="true"></span></button>
   </div>
 </header>
 <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
   {mobile_nav_html(slug)}
-  <a class="btn btn--pink" href="{INQUIRY}" target="_blank" rel="noopener">Start your inquiry {icon("arrow", "i--arrow")}</a>
+  <a class="btn btn--pink" href="{inquiry}"{new_tab}>Start your inquiry {icon("arrow", "i--arrow")}</a>
 </nav>
 <main id="main">
 {body}
@@ -735,7 +743,7 @@ def layout(page, body):
     </div>
   </div>
 </footer>
-<div class="sticky-cta"><a class="btn btn--pink" href="{INQUIRY}" target="_blank" rel="noopener">Start your inquiry {icon("arrow", "i--arrow")}</a></div>
+<div class="sticky-cta"><a class="btn btn--pink" href="{inquiry}"{new_tab}>Start your inquiry {icon("arrow", "i--arrow")}</a></div>
 <dialog class="lightbox" id="lightbox" aria-label="Image viewer">
   <span class="lb-count"></span>
   <figure><img alt=""><figcaption></figcaption></figure>
@@ -788,8 +796,23 @@ def main():
             open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(out_html)
             urls.append(SITE_URL + ("/" + slug if slug else "/"))
             built.append((page, body))
+    build_finder()
     write_extras(built)
     print(f"Built {len(urls)} pages -> {DIST}")
+
+
+def build_finder():
+    """The Tattoo Finder (/tattoo-finder) is one self-contained page with its own styles,
+    so it skips the site layout. It emails through the same Web3Forms key as the contact form."""
+    raw = open(os.path.join(SRC, "finder", "tattoo-finder.html"), encoding="utf-8").read()
+    # Apprentice Lyla's finder (/tattoo-finder-lyla) shows Lyla's prices and emails her inbox
+    # through her own Web3Forms key. Alisha's finder isn't published yet. To add it, put
+    # ("tattoo-finder", "alisha", CONTACT_FORM_KEY) back in this list.
+    for folder, artist, key in (("tattoo-finder-lyla", "lyla", LYLA_FORM_KEY),):
+        out_dir = os.path.join(DIST, folder)
+        os.makedirs(out_dir, exist_ok=True)
+        open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(
+            raw.replace("__FORM_KEY__", key).replace("__ARTIST__", artist))
 
 
 def write_extras(built):
