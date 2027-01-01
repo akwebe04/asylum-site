@@ -544,7 +544,7 @@ function vIdea(i){
   var title=sl?'What should your sleeve <em>include?</em>':grp?(S.groupSame===false?'Tell us about each <em>design</em>':'Describe your group <em>tattoo</em>'):'What are you <em>picturing?</em>';
   var ph=sl?'Florals, a little spade, my dog\'s paw print, a lemon, our family initials...':grp&&S.groupSame===false?'Me: a tiny sun on my wrist. My sister: a lemon. Mom: our initials in script...':'Names, flowers, a meaningful symbol. Where it goes and roughly how big helps too.';
   return '<h2>'+title+'</h2><p class="hint">Rough is fine. We read this first and start sketching from it.</p>'+
-   '<label class="lbl" for="idea'+i+'">Describe it in detail</label><textarea id="idea'+i+'" data-bind="idea" data-i="'+i+'" placeholder="'+esc(ph)+'">'+esc(t.idea)+'</textarea>'+
+   '<label class="lbl" for="idea'+i+'">Describe it in detail <small>Required</small></label><textarea id="idea'+i+'" data-bind="idea" data-i="'+i+'" placeholder="'+esc(ph)+'">'+esc(t.idea)+'</textarea>'+
    '<div class="example"><p class="x"><s>I want my kids\' names.</s></p><p><b>Better:</b> Addison and Lyla in a cursive font on my right inner arm, roughly 3 inches long. Name the flowers too, not just "flower bouquet."</p></div>'+
    '<span class="lbl">What is it closest to? <small>Pick any</small></span><div class="chips">'+
    THEMES.filter(function(x){return sl||x.id!=='sleeve'}).map(function(x){return '<button class="chip" data-act="theme" data-i="'+i+'" data-v="'+x.id+'" aria-pressed="'+(t.themes.indexOf(x.id)>-1)+'">'+x.label+'</button>'}).join('')+
@@ -559,10 +559,10 @@ function vLook(i){
   var th=t.uploads.map(function(u,k){return '<div class="thumb"><img src="'+u.url+'" alt="Your photo '+(k+1)+'"><button data-act="rmup" data-i="'+i+'" data-v="'+k+'" aria-label="Remove photo '+(k+1)+'">&times;</button></div>'}).join('');
   var col=i===0?'<span class="lbl">Color</span><div class="opts">'+opt('color','bw',S.color,'Black and grey is perfect','The classic Asylum look')+opt('color','color',S.color,'I was hoping for some color','')+'</div>'+
     (S.color==='color'?'<div class="note warn"><div><b>The Asylum tattoos in black and grey only.</b>We design every piece to look beautiful without color, and we\'ll talk through how yours can too. You can still send your request.</div></div>':''):'';
-  return '<h2>Show us the <em>feel</em></h2><p class="hint">Tap the heart on any of our pieces that feel like you. Add your own photos too: screenshots, a font you love, a sketch.</p>'+
+  return '<h2>Show us the <em>feel</em></h2><p class="hint">Add at least one photo of your own: a screenshot, a font you love, a sketch. Tap the heart on any of our pieces that feel like you, too.</p>'+
    '<div class="tabs" role="group" aria-label="Portfolio themes">'+tabs+'</div><div class="gallery">'+g+'</div>'+
    '<p class="count">'+(t.likes.length?t.likes.length+' saved from the portfolio':'Nothing saved yet')+'</p>'+
-   '<span class="lbl">Your own photos <small>Up to 4</small></span><label class="drop" for="up'+i+'">Add photos or screenshots<span>Tattoos you like, a handwriting sample, a font, a sketch</span></label><input id="up'+i+'" type="file" accept="image/*" multiple hidden data-change="up" data-i="'+i+'"><div class="thumbs">'+th+'</div>'+
+   '<span class="lbl">Your own photos <small>Required, up to 4</small></span><label class="drop" for="up'+i+'">Add photos or screenshots<span>Tattoos you like, a handwriting sample, a font, a sketch</span></label><input id="up'+i+'" type="file" accept="image/*" multiple hidden data-change="up" data-i="'+i+'"><div class="thumbs">'+th+'</div>'+
    col+nav();
 }
 function bodySvg(i){
@@ -657,7 +657,7 @@ function check(){
   var s=steps()[S.step],t=s.i!=null?S.tattoos[s.i]:null;
   if(s.k==='who'){if(!S.who)return 'Choose just you, or you and your people.';if(S.who==='group'&&S.groupSame===null)return 'Let us know if everyone is getting the same design.'}
   if(s.k==='idea'&&t.idea.trim().length<12)return 'Add a few words about your idea so we can start sketching.';
-  if(s.k==='look'&&!t.likes.length&&!t.uploads.length)return 'Save at least one piece you like, or add a photo. It\'s the fastest way for us to see your style.';
+  if(s.k==='look'&&!t.uploads.length)return 'Add at least one photo of your own, like a screenshot, a font or a sketch. It\'s the fastest way for us to see your style.';
   if(s.k==='spot'){if(!t.zone)return 'Choose where you want it.';if(Z[t.zone].s==='no')return NO_NOTE+' Please choose another spot.';if(PAIRED[t.zone]&&!t.side)return 'Choose left or right.'}
   if(s.k==='size'){if(!t.size)return 'Choose a size.';if(!t.detail)return 'Choose how detailed it is.'}
   if(s.k==='details'){if(S.first===null)return 'Let us know if this is your first tattoo.';if(!S.timing)return 'Choose when you\'re hoping to come in.'}
