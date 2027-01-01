@@ -32,7 +32,7 @@ def asset_version(rel):
 
 # Where every Inquire button goes. A page can point its header, menu and sticky buttons
 # somewhere else with an "inquiry:" line at the top (Lyla's page does).
-INQUIRY = "https://form.jotform.com/260115672320143"
+INQUIRY = "/tattoo-finder"
 EMAIL = "asylum@theasylumink.com"
 EMAIL_ALISHA = "alisha@theasylumink.com"
 MAPS = "https://maps.app.goo.gl/6CHLncUdtVCETg2j7"
@@ -258,7 +258,7 @@ def cta(title="Ready for some <em>ink therapy?</em>", text="Fill out an inquiry 
     <p class="eyebrow">{icon("spade")} {eyebrow}</p>
     <h2 id="cta-title">{title}</h2>
     <p class="lede">{text}</p>
-    <div class="btn-row"><a class="btn" href="{href}" target="_blank" rel="noopener">{label} {icon("arrow", "i--arrow")}</a></div>
+    <div class="btn-row"><a class="btn" href="{href}">{label} {icon("arrow", "i--arrow")}</a></div>
   </div>
 </section>'''
 
@@ -547,7 +547,7 @@ def business():
         "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": n, "value": True}
                            for n in ("Appointment only", "Women only studio", "Room for groups and a support person")],
         "potentialAction": {"@type": "ReserveAction", "name": "Tattoo inquiry",
-                            "target": {"@type": "EntryPoint", "urlTemplate": INQUIRY}},
+                            "target": {"@type": "EntryPoint", "urlTemplate": SITE_URL + INQUIRY}},
         "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Tattoo packages", "itemListElement": [
             {"@type": "Offer", "itemOffered": {"@type": "Service", "name": n, "description": d},
              "priceSpecification": {"@type": "PriceSpecification", "price": p, "priceCurrency": "USD",
@@ -805,10 +805,10 @@ def build_finder():
     """The Tattoo Finder (/tattoo-finder) is one self-contained page with its own styles,
     so it skips the site layout. It emails through the same Web3Forms key as the contact form."""
     raw = open(os.path.join(SRC, "finder", "tattoo-finder.html"), encoding="utf-8").read()
-    # Apprentice Lyla's finder (/tattoo-finder-lyla) shows Lyla's prices and emails her inbox
-    # through her own Web3Forms key. Alisha's finder isn't published yet. To add it, put
-    # ("tattoo-finder", "alisha", CONTACT_FORM_KEY) back in this list.
-    for folder, artist, key in (("tattoo-finder-lyla", "lyla", LYLA_FORM_KEY),):
+    # Same page twice: Alisha's (/tattoo-finder) and apprentice Lyla's (/tattoo-finder-lyla),
+    # which shows Lyla's prices and emails her inbox through her own Web3Forms key.
+    for folder, artist, key in (("tattoo-finder", "alisha", CONTACT_FORM_KEY),
+                                ("tattoo-finder-lyla", "lyla", LYLA_FORM_KEY)):
         out_dir = os.path.join(DIST, folder)
         os.makedirs(out_dir, exist_ok=True)
         open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(
@@ -864,7 +864,7 @@ def write_extras(built):
 - Who: tattoos only those who identify as women. 18 or older only (Minnesota law). Children are not allowed in the studio unless okayed by The Asylum ahead of time.
 - Style: fine line, black and greyscale; very small amounts of color.
 - Placements not offered: ribs, feet, stomach, sternum, neck, fingers (hands are fine).
-- How to book: submit the tattoo inquiry form ({INQUIRY}), wait for a reply, then book and pay a non-refundable deposit. One reschedule allowed with 72+ hours' notice; under 24 hours is charged 50%; no-shows 100%.
+- How to book: submit the tattoo inquiry form ({SITE_URL}{INQUIRY}), wait for a reply, then book and pay a non-refundable deposit. One reschedule allowed with 72+ hours' notice; under 24 hours is charged 50%; no-shows 100%.
 - Design: Alisha creates the design before the appointment and reviews it with the client before starting.
 - Groups: matching tattoos for pairs and groups of 5+; the studio has room for groups and a support person.
 - Gift cards available online: https://app.squareup.com/gift/MLNTE7CNZNKCY/order

@@ -614,8 +614,8 @@ function vDetails(){
 function vMatch(){
   var m=match();
   if(m.forAlisha)return '<h2>This one is perfect for <em>Alisha</em></h2><p class="hint">As an apprentice, Lyla takes tattoos up to 8 inches, sticker sleeves and pairs. Larger pieces and groups of 3 or more go to Alisha.</p>'+
-   '<div class="note info"><div><b>Send this idea to Alisha instead.</b>Her inquiry form asks for the same details.</div></div>'+
-   '<div class="row"><button class="btn" data-act="back">Back</button><a class="btn pink" href="https://form.jotform.com/260115672320143" target="_blank" rel="noopener">Go to Alisha\'s inquiry form</a></div>';
+   '<div class="note info"><div><b>Send this idea to Alisha instead.</b>Her Tattoo Finder asks the same questions.</div></div>'+
+   '<div class="row"><button class="btn" data-act="back">Back</button><a class="btn pink" href="/tattoo-finder">Go to Alisha\'s Tattoo Finder</a></div>';
   if(!m.ready)return '<h2>Almost there</h2><p class="hint">Pick a size for each tattoo and we\'ll match you to a package.</p>'+nav();
   var price=m.per&&S.who==='group'?money(m.per)+'<small style="font-size:.5em;color:var(--on-ink)"> per person</small>':money(m.total);
   var h='<h2>Here\'s your <em>match</em></h2><p class="hint">Based on your answers. We confirm the final price when we reply.</p>'+(LYLA?'<div class="note info"><div><b>'+esc(LYLA_NOTE)+'</b></div></div>':'')+
