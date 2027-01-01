@@ -457,6 +457,7 @@ NAV = [
         ("servicesandpricing", "Pricing"),
     ]),
     ("portfolio", "Portfolio", "portfolio"),
+    ("the-heard", "The Heard", "the-heard"),
     ("about", "About", [
         ("artist-alisha-perkins", "Artist Alisha Perkins"),
         ("the-asylum-tattoo-studio-lakeville-mn", "The Studio"),
@@ -483,7 +484,7 @@ def nav_html(active, slug):
 
 
 def mobile_nav_html(slug):
-    groups = [("Explore", [("", "Home"), ("portfolio", "Portfolio"), ("blog", "Blog"), ("gift-cards", "Gift Cards")])]
+    groups = [("Explore", [("", "Home"), ("portfolio", "Portfolio"), ("the-heard", "The Heard"), ("blog", "Blog"), ("gift-cards", "Gift Cards")])]
     groups += [(label, target) for key, label, target in NAV if not isinstance(target, str)]
     out = []
     for title, links in groups:
@@ -686,7 +687,7 @@ def layout(page, body):
 <main id="main">
 {body}
 </main>
-{"" if hidden else heard_signup()}
+{"" if hidden or slug == "the-heard" else heard_signup()}
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
@@ -719,6 +720,7 @@ def layout(page, body):
           <li><a href="/faqs">Before You Book</a></li>
           <li><a href="/booking-contact">How to Book &amp; Contact</a></li>
           <li><a href="/pre-post-care">Aftercare</a></li>
+          <li><a href="/the-heard">The Heard</a></li>
           <li><a href="/blog">Blog</a></li>
         </ul>
       </div>
@@ -860,6 +862,7 @@ def write_extras(built):
 {ln("the-asylum-tattoo-studio-lakeville-mn")}
 {ln("portfolio")}
 {ln("gift-cards")}
+{ln("the-heard")}
 
 ## Articles
 """ + "\n".join(ln(p["slug"]) for p in posts) + "\n")
