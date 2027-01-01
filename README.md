@@ -41,6 +41,7 @@ so existing links and Google rankings carry over. `dist/` also gets `sitemap.xml
 | Tattoos | Pricing | `/servicesandpricing` | Every price side by side |
 | Portfolio | Portfolio | `/portfolio` | The only full gallery (`?filter=work|matching|studio`) |
 | About | Alisha Perkins | `/artist-alisha-perkins` | Her story (Lyla section removed for now) |
+| About | Apprentice Lyla Perkins | `/apprentice-lyla-perkins` | Her own prices, and her Inquire buttons open `/tattoo-finder-lyla` |
 | About | The Studio | `/the-asylum-tattoo-studio-lakeville-mn` | The room, the name, map, getting here |
 | Booking | Before You Book | `/faqs` | Essentials, prep, health check, deposits (`#deposits`), all FAQs |
 | Booking | How to Book & Contact | `/booking-contact` | Inquiry tips, contact, map |

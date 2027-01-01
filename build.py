@@ -466,6 +466,7 @@ NAV = [
     ("the-heard", "The Heard", "the-heard"),
     ("about", "About", [
         ("artist-alisha-perkins", "Artist Alisha Perkins"),
+        ("apprentice-lyla-perkins", "Apprentice Lyla Perkins"),
         ("the-asylum-tattoo-studio-lakeville-mn", "The Studio"),
     ]),
     ("booking", "Booking", [
@@ -695,7 +696,7 @@ def layout(page, body):
 <main id="main">
 {body}
 </main>
-{"" if hidden or slug == "the-heard" else heard_signup()}
+{"" if hidden or slug in ("the-heard", "apprentice-lyla-perkins") else heard_signup()}
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
@@ -724,6 +725,7 @@ def layout(page, body):
         <h2>The Asylum</h2>
         <ul>
           <li><a href="/artist-alisha-perkins">Artist Alisha Perkins</a></li>
+          <li><a href="/apprentice-lyla-perkins">Apprentice Lyla Perkins</a></li>
           <li><a href="/the-asylum-tattoo-studio-lakeville-mn">The Studio</a></li>
           <li><a href="/faqs">Before You Book</a></li>
           <li><a href="/booking-contact">How to Book &amp; Contact</a></li>
@@ -882,6 +884,7 @@ def write_extras(built):
 {ln("pre-post-care")}
 - Deposits & cancellation policy: {SITE_URL}/faqs#deposits
 {ln("artist-alisha-perkins")}
+{ln("apprentice-lyla-perkins")}
 {ln("the-asylum-tattoo-studio-lakeville-mn")}
 {ln("portfolio")}
 {ln("gift-cards")}
